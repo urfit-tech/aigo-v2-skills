@@ -21,7 +21,7 @@ check_update.py — aigo-v2-skills 更新檢查（零相依、多安裝感知）
     git    整個 repo 的 git clone → 工作區乾淨且在 main 時 `git pull --ff-only`；
            有本地修改、不在 main、或本機版本高於遠端（開發用副本）只提示不動
     bundle 整個 repo 但沒有 .git（plugin 快取等）→ 只提示，由安裝它的工具更新
-- repo 是私有的：raw 與壓縮檔網址抓不到時改用 `gh api`（要先 `gh auth login`）。
+- 公開網址抓不到時（例如 repo 被改回私有）改用 `gh api`（要先 `gh auth login`）。
 - 與舊版 AI GO 的 builder skill 分開：狀態檔在 `~/.aigo-v2-skills/`，不碰 `~/.aigo/`。
 
 用法：
@@ -272,7 +272,7 @@ def mirror_into(directory: Path, entries: dict) -> None:
 def sync_copy(directory: Path, skill: str, archive: bytes | None) -> tuple[str, str]:
     entries = archive_entries(archive, skill) if archive else None
     if not entries:
-        return "failed", "抓不到 main 的壓縮檔（私有 repo 需要先 gh auth login）"
+        return "failed", "抓不到 main 的壓縮檔"
     try:
         mirror_into(directory, entries)
     except OSError as exc:

@@ -51,7 +51,7 @@ ln -s /path/to/aigo-v2-skills ~/.gemini/config/plugins/aigo-skills
 | 整個 repo 的 git clone | 工作區乾淨且在 main 時 `git pull --ff-only`；否則只提示 |
 | 整包安裝但沒有 `.git`（plugin） | 只提示，用安裝它的工具更新 |
 
-本 repo 是私有的，腳本抓不到公開網址時會改用 `gh api`，所以要先 `gh auth login`。
+腳本直接讀 GitHub 的公開網址；公開網址抓不到時會改用 `gh api`。
 要在技能載入前就完成更新，可以加 SessionStart hook，範本在 [`resources/hooks/`](./resources/hooks/)。
 
 ```sh

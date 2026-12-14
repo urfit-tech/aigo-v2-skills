@@ -7,7 +7,7 @@ report_issue.py — AI GO v2 平台問題回報（直達 AI GO 開發團隊的 S
   2. 回報帳號不從平台密碼衍生。AI GO v2 的 CLI 只存 token，所以改用本機隨機產生的
      秘密（`~/.aigo-v2-skills/report_identity.json`，權限 600）＋回報者信箱衍生。
      回報系統的「AI GO 驗證登入」只認舊版平台的 token，本腳本不使用。
-  3. 零相依：只用標準函式庫，不需要 uv。
+  3. 零相依：只用標準函式庫，不需要 uv。Python 的憑證庫驗不過時改用系統的 curl 重送。
 
 用法：
     python scripts/report_issue.py submit "一句話標題" \
@@ -38,6 +38,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import uuid
@@ -91,6 +92,36 @@ def identity_file() -> Path:
 
 # === HTTP ===
 
+def curl_request(method: str, url: str, data: bytes | None, content_type: str, token: str) -> tuple[int, bytes]:
+    """
+    Python 的憑證庫驗不過時改用系統的 curl 重送（仍然驗證憑證，只是換成系統的信任庫）。
+    Windows 上的 Python 只認得已經快取在系統裡的根憑證，遇到較新的憑證鏈會誤報過期。
+    標頭經 stdin 傳入、內文放暫存檔，token 不會出現在行程列表。
+    """
+    config = [f'url = "{url}"', f'request = "{method}"', "silent", "show-error", 'max-time = 60',
+              'write-out = "\\n%{http_code}"']
+    if token:
+        config.append(f'header = "Authorization: Bearer {token}"')
+    tmp = None
+    try:
+        if data is not None:
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                handle.write(data)
+                tmp = handle.name
+            config += [f'header = "Content-Type: {content_type}"', f'data-binary = "@{Path(tmp).as_posix()}"']
+        proc = subprocess.run(["curl", "--config", "-"], input="\n".join(config).encode("utf-8"),
+                              capture_output=True, timeout=90)
+    except (OSError, subprocess.SubprocessError) as err:
+        raise Refused(f"連不到回報系統：{err}") from err
+    finally:
+        if tmp:
+            os.unlink(tmp)
+    body, _, code = proc.stdout.rpartition(b"\n")
+    if proc.returncode != 0 or not code.strip().isdigit():
+        raise Refused(f"連不到回報系統：{proc.stderr.decode('utf-8', 'replace').strip()[:200]}")
+    return int(code), body
+
+
 def request(method: str, path: str, payload: dict | None = None, token: str = "",
             raw: bytes | None = None, content_type: str = "application/json") -> tuple[int, dict, str]:
     """回傳 (狀態碼, JSON 物件或空 dict, 原文前 300 字)。連線失敗拋 Refused。"""
@@ -102,11 +133,14 @@ def request(method: str, path: str, payload: dict | None = None, token: str = ""
         req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            status, body, headers = resp.status, resp.read(), resp.headers
+            status, body, retry_header = resp.status, resp.read(), resp.headers.get("Retry-After")
     except urllib.error.HTTPError as err:
-        status, body, headers = err.code, err.read(), err.headers
+        status, body, retry_header = err.code, err.read(), err.headers.get("Retry-After")
     except (urllib.error.URLError, OSError) as err:
-        raise Refused(f"連不到回報系統：{err}") from err
+        if "CERTIFICATE_VERIFY_FAILED" not in str(err) or not shutil.which("curl"):
+            raise Refused(f"連不到回報系統：{err}") from err
+        status, body = curl_request(method, api_base() + path, data, content_type, token)
+        retry_header = None
     text = body.decode("utf-8", "replace")
     try:
         parsed = json.loads(text)
@@ -115,7 +149,7 @@ def request(method: str, path: str, payload: dict | None = None, token: str = ""
     if not isinstance(parsed, dict):
         parsed = {}
     if status == 429:
-        wait = parsed.get("retry_after") or headers.get("Retry-After") or 60
+        wait = parsed.get("retry_after") or retry_header or 60
         raise Refused(f"被回報系統限流（HTTP 429）：約 {wait} 秒後再試。腳本不自動重試，不要連續重送。")
     return status, parsed, text[:300]
 

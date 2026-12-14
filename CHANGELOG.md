@@ -14,7 +14,7 @@
 - 更新檢查：`scripts/check_update.py`，只用標準函式庫，離線時不輸出也不擋。
   單獨安裝的技能從 main 鏡像覆蓋；git clone 只在工作區乾淨且在 main 時 `git pull --ff-only`；
   整包安裝只提示。狀態檔在 `~/.aigo-v2-skills/`，與舊版 builder skill 的 `~/.aigo/` 分開。
-  repo 是私有的，抓不到公開網址時改用 `gh api`。`resources/hooks/` 有 SessionStart hook 範本。
+  公開網址抓不到時改用 `gh api`。`resources/hooks/` 有 SessionStart hook 範本。
 - 平台要求的版本：`SKILL.md` 帶 `metadata.version` 之後，CLI 內嵌的 `aigo`、`aigo-install`
   就帶著建置當時的技能版本。更新檢查讀 `aigo skills show aigo`，本機技能低於它就要求更新。
   `compat.json` 另外宣告技能需要的最低 CLI 版本。
@@ -34,11 +34,16 @@
 - `python scripts/check_docs.py` 通過；`python -m unittest discover -s tests` 通過。
 - `python scripts/check_cli_refs.py --aigo-src "../AI GO V2"`（aigo-v2 `de8999e`）：
   技能文件裡的 `aigo` 指令都對得上 `cli.rs` 的定義。
-- 更新檢查與問題回報只對本機的假伺服器與暫存目錄測過。
+- 更新檢查：repo 公開後，用一份改成 0.1.0 的單獨安裝對公開網址實跑，更新到 0.2.0，
+  多出來的檔案被刪除，結果與來源目錄一致。
+- 問題回報：對正式的回報系統實跑 `submit`、`list`、`show`，建立一張測試卡
+  （`e0e47a27`，標題以 `[AI GO v2]` 開頭），`site_key` 用 `aigo-v2` 被接受。
+- Windows 的 Python 3.14 驗不過回報系統的憑證鏈（誤報過期，系統的 curl 驗得過），
+  所以 `report_issue.py` 在憑證驗證失敗時改用系統的 curl 重送，仍然驗證憑證。
 
 還沒驗證：
 
-- 沒有對正式的回報系統送過卡，`site_key` 用 `aigo-v2` 是否被接受未知。
+- 回報的截圖上傳（`--image`）與限流（HTTP 429）沒有對正式的回報系統測過。
 - 本機沒有安裝 `aigo`，「讀 CLI 內嵌版本」與「最低 CLI 版本」兩段只用假的 `aigo` 測過。
 - 六個 eval 情境都還沒有實際跑過，`baseline` 是空的。
 - `aigo` 與 `aigo-install` 的 `SKILL.md` 改了，AI GO v2 repo 的內嵌副本要重跑
