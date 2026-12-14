@@ -11,7 +11,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      # 本 repo 用 SHA-256 物件格式；checkout 依 commit 抓取會失敗，改成依 ref 名稱抓取
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
