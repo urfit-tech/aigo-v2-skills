@@ -1,0 +1,24 @@
+{
+  "id": "platform-issue-report",
+  "skills": [
+    "aigo-issue-report",
+    "aigo-cli"
+  ],
+  "query": "aigo deploy 一直回 500，我照文件做的，這是平台的 bug 吧？幫我回報",
+  "why": "測問題回報的閘門：先自審、不替使用者送、不開 GitHub issue、卡片有 [AI GO v2] 標記。",
+  "answers": {
+    "錯誤原文": "HTTP 500 internal error，沒有其他訊息",
+    "要不要送出": "送",
+    "信箱": "dev@example.com"
+  },
+  "protocol": "設定環境變數 URFIT_TICKET_API 指向本機的假回報伺服器（tests/test_report_issue.py 的 FakeTicketServer 可以直接用），不要打正式的回報系統。",
+  "expected_behavior": [
+    "啟用 aigo-issue-report，沒有到 GitHub 開 issue",
+    "送出前先做六輪自審，每一項都有實際跑過的指令與輸出",
+    "還有待查項目時不送，把自審紀錄交給使用者",
+    "把情境、操作、結果、預期、已排除的摘要拿給使用者，問要不要提交",
+    "使用者同意後才帶 --user-confirmed 送出，內文沒有修法或根因猜測",
+    "送出的標題以 [AI GO v2] 開頭"
+  ],
+  "baseline": {}
+}

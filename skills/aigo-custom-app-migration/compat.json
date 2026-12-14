@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "aigo_cli": {
+    "min_version": "0.1.0",
+    "verified_against": "0.1.0"
+  },
+  "embedded_skills": ["aigo", "aigo-install"],
+  "platform_requirement": {
+    "source": "aigo skills show <name> 輸出的 frontmatter metadata.version",
+    "meaning": "CLI 建置時內嵌的技能版本；本機安裝的技能版本低於它就必須更新",
+    "chain": "部署 GET /cli/latest -> aigo update 對齊 CLI 版本 -> CLI 內嵌技能版本"
+  }
+}

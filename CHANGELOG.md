@@ -1,0 +1,50 @@
+# 變更紀錄
+
+每個版本一段，最新的在最上面。寫改了什麼、依據是什麼、實際驗證了什麼、還沒驗證什麼。
+版本號以根目錄 `VERSION` 為準，改版流程見 `AGENTS.md`。
+
+## 0.2.0
+
+補上技能庫的維護架構。六個既有技能的操作內容沒有改，只加了版本標記與共用區塊。
+架構參考舊版 AI GO 的 builder skill，內容全部依 AI GO v2 重寫，沒有沿用舊版的功能說明。
+
+- 版本來源：根目錄 `VERSION` 是唯一來源。`scripts/sync_shared.py` 把它寫進四個 manifest、
+  每個技能目錄的 `VERSION`，以及每份 `SKILL.md` frontmatter 的 `metadata.version`。
+- 變更紀錄：本檔。
+- 更新檢查：`scripts/check_update.py`，只用標準函式庫，離線時不輸出也不擋。
+  單獨安裝的技能從 main 鏡像覆蓋；git clone 只在工作區乾淨且在 main 時 `git pull --ff-only`；
+  整包安裝只提示。狀態檔在 `~/.aigo-v2-skills/`，與舊版 builder skill 的 `~/.aigo/` 分開。
+  repo 是私有的，抓不到公開網址時改用 `gh api`。`resources/hooks/` 有 SessionStart hook 範本。
+- 平台要求的版本：`SKILL.md` 帶 `metadata.version` 之後，CLI 內嵌的 `aigo`、`aigo-install`
+  就帶著建置當時的技能版本。更新檢查讀 `aigo skills show aigo`，本機技能低於它就要求更新。
+  `compat.json` 另外宣告技能需要的最低 CLI 版本。
+- 文件結構檢查：`scripts/check_docs.py`，CI 在 ubuntu 與 windows 都跑。
+- 行為回歸：`evals/` 六個情境與 `scripts/setup_eval.py`。
+- 術語表：`CONTEXT.md` 只有骨架，目前沒有登記術語。
+- 載入契約：`REFERENCE-INDEX.md`，列出每份文件的用途與載入時機，由文件結構檢查比對。
+- 入口分流：`shared/skills.json` 是唯一來源，產生每份 `SKILL.md` 開頭的共用區塊。
+- 問題回報：新技能 `aigo-issue-report`。端點與流程沿用舊版 builder skill 的回報系統，
+  標題與內文都標 `[AI GO v2]`。回報帳號改由本機隨機秘密衍生，不讀取 AI GO 的 token。
+- 授權與維護者文件：`LICENSE`（MIT）、`AGENTS.md`。
+- `aigo-worker-guide` 兩份超過 100 行的 reference 加了目錄。
+- 新增 `scripts/check_cli_refs.py`：對照 AI GO v2 原始碼檢查技能裡寫的 `aigo` 指令。
+
+驗證（2026-12-14，本機 Windows、Python 3.14）：
+
+- `python scripts/check_docs.py` 通過；`python -m unittest discover -s tests` 通過。
+- `python scripts/check_cli_refs.py --aigo-src "../AI GO V2"`（aigo-v2 `de8999e`）：
+  技能文件裡的 `aigo` 指令都對得上 `cli.rs` 的定義。
+- 更新檢查與問題回報只對本機的假伺服器與暫存目錄測過。
+
+還沒驗證：
+
+- 沒有對正式的回報系統送過卡，`site_key` 用 `aigo-v2` 是否被接受未知。
+- 本機沒有安裝 `aigo`，「讀 CLI 內嵌版本」與「最低 CLI 版本」兩段只用假的 `aigo` 測過。
+- 六個 eval 情境都還沒有實際跑過，`baseline` 是空的。
+- `aigo` 與 `aigo-install` 的 `SKILL.md` 改了，AI GO v2 repo 的內嵌副本要重跑
+  `scripts/sync-cli-skills.sh` 才會一致；在那之前該 repo 的 `--check` 會不通過。
+
+## 0.1.0
+
+初版：`aigo`、`aigo-install`、`aigo-cli`、`aigo-worker-guide`、`aigo-worker-vs-service`、
+`aigo-custom-app-migration` 六個技能與 plugin manifest。
