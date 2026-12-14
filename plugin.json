@@ -1,0 +1,7 @@
+{
+  "name": "aigo-skills",
+  "displayName": "AIGO Skills",
+  "version": "0.1.0",
+  "description": "Agent skills for migrating AI-GO Custom Apps, building aigo-rs Workers, choosing between Workers and Container Services, and operating the aigo CLI.",
+  "repository": "https://github.com/urfit-tech/aigo-v2-skills"
+}

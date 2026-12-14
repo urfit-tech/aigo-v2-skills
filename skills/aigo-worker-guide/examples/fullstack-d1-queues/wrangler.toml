@@ -1,0 +1,36 @@
+name = "task-hub"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["aigo_standard_cron"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "task-hub-db"
+database_id = "task-hub-db"
+migrations_dir = "migrations"
+
+[[queues.producers]]
+binding = "SUMMARY_QUEUE"
+queue = "task-summaries"
+
+[[queues.consumers]]
+queue = "task-summaries"
+max_batch_size = 10
+max_batch_timeout = 2.0
+max_retries = 3
+retry_delay = 15
+dead_letter_queue = "task-summaries-dlq"
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "API_LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }

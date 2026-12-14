@@ -1,0 +1,24 @@
+name = "legacy-compat-app"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["aigo_standard_cron"]
+find_additional_modules = true
+base_dir = "."
+
+[[rules]]
+type = "ESModule"
+globs = ["src/**/*.mjs"]
+fallthrough = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.py"]
+fallthrough = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[databases]]
+binding = "DB"
+database = "tenant-data"

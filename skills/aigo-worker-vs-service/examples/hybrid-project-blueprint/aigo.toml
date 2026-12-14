@@ -1,0 +1,98 @@
+version = 1
+project = "media-studio"
+
+[[databases]]
+id = "main-db"
+engine = "postgres"
+version = "17"
+storage_gb = 20
+backup_schedule_cron = "0 3 * * *"
+replicas = 1
+
+[[databases]]
+id = "job-cache"
+engine = "valkey"
+version = "8"
+storage_gb = 10
+replicas = 1
+
+[[services]]
+id = "transcoder"
+image = "ghcr.io/acme/media-transcoder:1.4.0"
+port = 8080
+replicas = 2
+secret_refs = ["DATABASE_URL", "S3_MEDIA_SECRET"]
+depends_on = ["main-db", "job-cache"]
+command = ["/usr/local/bin/transcoder"]
+args = ["--listen", "0.0.0.0:8080"]
+
+[services.env]
+INTERNAL_TRANSCODER_CONCURRENCY = "4"
+LOG_FORMAT = "json"
+
+[services.resources]
+cpu_request = "500m"
+cpu_limit = "2000m"
+memory_request = "512Mi"
+memory_limit = "2Gi"
+
+[services.probes.readiness]
+initial_delay_seconds = 5
+period_seconds = 10
+timeout_seconds = 3
+failure_threshold = 3
+action = { kind = "http_get", path = "/healthz", port = 8080 }
+
+[services.probes.liveness]
+initial_delay_seconds = 15
+period_seconds = 20
+timeout_seconds = 5
+failure_threshold = 3
+action = { kind = "http_get", path = "/healthz", port = 8080 }
+
+[[services.volumes]]
+name = "scratch-cache"
+mount_path = "/var/cache/transcoder"
+size_gb = 10
+read_only = false
+
+[[workers]]
+id = "studio-web"
+replicas = 2
+route_host = "studio.acme.example.com"
+access_gated = true
+allowed_teams = ["product", "media-ops"]
+secret_refs = ["WEBHOOK_SIGNING_KEY"]
+wrangler_toml = """
+name = "studio-web"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["aigo_standard_cron"]
+
+[vars]
+TRANSCODER_INTERNAL_ORIGIN = "http://transcoder:8080"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[databases]]
+binding = "DB"
+database = "main-db"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "studio-media"
+
+[[queues.producers]]
+binding = "TRANSCODE_QUEUE"
+queue = "transcode-jobs"
+
+[[queues.consumers]]
+queue = "transcode-jobs"
+max_batch_size = 5
+max_retries = 3
+dead_letter_queue = "transcode-jobs-dlq"
+"""

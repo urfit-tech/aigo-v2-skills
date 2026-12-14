@@ -1,0 +1,11 @@
+.DS_Store
+*.swp
+*~
+node_modules/
+.aigo/
+.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

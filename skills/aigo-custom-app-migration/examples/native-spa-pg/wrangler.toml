@@ -1,0 +1,21 @@
+name = "crm-portal"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["aigo_standard_cron"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[triggers]
+crons = ["0 1 * * *"]
+
+[[databases]]
+binding = "DB"
+database = "tenant-data"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "project-files"
