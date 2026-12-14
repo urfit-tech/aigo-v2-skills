@@ -38,7 +38,17 @@ ln -s /path/to/aigo-v2-skills ~/.gemini/config/plugins/aigo-skills
 ```text
 aigo-skills/
 ├── plugin.json
+├── .agents/
+│   ├── plugins/
+│   │   └── marketplace.json
+│   └── skills/
+│       ├── aigo-cli -> ../../skills/aigo-cli
+│       ├── aigo-custom-app-migration -> ../../skills/aigo-custom-app-migration
+│       ├── aigo-worker-guide -> ../../skills/aigo-worker-guide
+│       └── aigo-worker-vs-service -> ../../skills/aigo-worker-vs-service
 ├── .claude-plugin/
+│   └── plugin.json
+├── .codex-plugin/
 │   └── plugin.json
 └── skills/
     ├── aigo-custom-app-migration/

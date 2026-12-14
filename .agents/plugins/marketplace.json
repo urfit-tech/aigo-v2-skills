@@ -1,0 +1,22 @@
+{
+  "name": "aigo-skills",
+  "interface": {
+    "displayName": "AIGO Skills"
+  },
+  "plugins": [
+    {
+      "name": "aigo-skills",
+      "version": "0.1.0",
+      "description": "Agent skills for migrating AI-GO Custom Apps, building aigo-rs Workers, choosing between Workers and Container Services, and operating the aigo CLI.",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
