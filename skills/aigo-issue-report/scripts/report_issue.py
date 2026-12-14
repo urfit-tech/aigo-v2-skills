@@ -4,6 +4,8 @@ report_issue.py — AI GO v2 平台問題回報（直達 AI GO 開發團隊的 S
 機制與端點沿用舊版 AI GO builder skill 的回報系統（獨立部署，平台掛掉時仍可回報），
 差別只有三點：
   1. 每張卡都標 [AI GO v2]：標題加前綴，內文第一行寫來源與版本。
+     site_key 照舊是租戶代稱（mogroup、urfit…），從 `aigo auth whoami` 的 `tenant_id` 取得；
+     AI GO v2 的租戶 ID 就是租戶子網域的第一段，與舊版看板上的 site_key 同一種值。
   2. 回報帳號不從平台密碼衍生。AI GO v2 的 CLI 只存 token，所以改用本機隨機產生的
      秘密（`~/.aigo-v2-skills/report_identity.json`，權限 600）＋回報者信箱衍生。
      回報系統的「AI GO 驗證登入」只認舊版平台的 token，本腳本不使用。
@@ -47,7 +49,7 @@ from pathlib import Path
 DEFAULT_API = "https://urfit-ticket-widget.agent99apps.workers.dev"
 ACCOUNT_DOMAIN = "ticket.urfit.com.tw"  # 不收信網域，僅作帳號識別
 PRODUCT_TAG = "[AI GO v2]"
-DEFAULT_SITE_KEY = "aigo-v2"
+SITE_KEY_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
 MAX_TITLE = 80
@@ -156,13 +158,64 @@ def request(method: str, path: str, payload: dict | None = None, token: str = ""
 
 # === 身分 ===
 
+def read_identity() -> dict:
+    try:
+        saved = json.loads(identity_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return saved if isinstance(saved, dict) else {}
+
+
+def write_identity(saved: dict) -> None:
+    path = identity_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
+def whoami_tenant() -> str:
+    """`aigo auth whoami` 的 tenant_id；沒裝 CLI、沒登入、輸出不是 JSON 都回空字串。"""
+    if os.environ.get("AIGO_V2_REPORT_NO_CLI", "") == "1" or not shutil.which("aigo"):
+        return ""
+    try:
+        proc = subprocess.run(["aigo", "auth", "whoami"], capture_output=True, timeout=15)
+        tenant = json.loads(proc.stdout.decode("utf-8", "replace")).get("tenant_id", "")
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        return ""
+    return str(tenant).strip().lower() if proc.returncode == 0 else ""
+
+
+def resolve_site_key(site_arg: str | None) -> tuple[str, str]:
+    """
+    回傳 (site_key, 來源)。順序：--site、AIGO_REPORT_SITE_KEY、aigo auth whoami、上次用過的值。
+    都沒有就拒收，請 agent 向使用者問租戶代稱，不猜。
+    """
+    candidates = [
+        (site_arg, "--site"),
+        (os.environ.get("AIGO_REPORT_SITE_KEY"), "AIGO_REPORT_SITE_KEY"),
+        (whoami_tenant(), "aigo auth whoami"),
+        (read_identity().get("site_key"), "上次使用的值"),
+    ]
+    for value, source in candidates:
+        value = (value or "").strip().lower()
+        if not value:
+            continue
+        if not SITE_KEY_RE.match(value):
+            raise Refused(f"site_key「{value}」（來自 {source}）不是租戶代稱的格式（小寫英數與連字號，例：urfit）。")
+        return value, source
+    raise Refused(
+        "需要租戶代稱（site_key，例：urfit、mogroup）：開發團隊靠它分辨是哪個租戶的問題。\n"
+        "  登入 aigo CLI 後會自動從 aigo auth whoami 取得；沒有 CLI 時加 --site <租戶代稱>，"
+        "或設定環境變數 AIGO_REPORT_SITE_KEY。只需要給一次，之後存在本機。"
+    )
+
+
 def load_identity(email_arg: str | None) -> dict:
     """讀或建立本機回報身分。信箱來源：--email、AIGO_REPORT_EMAIL、已存的身分檔。"""
-    path = identity_file()
-    try:
-        saved = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        saved = {}
+    saved = read_identity()
     email = (email_arg or os.environ.get("AIGO_REPORT_EMAIL") or saved.get("email") or "").strip().lower()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise Refused(
@@ -172,12 +225,7 @@ def load_identity(email_arg: str | None) -> dict:
     secret = saved.get("secret") if saved.get("email") == email else None
     if not secret:
         secret = secrets.token_hex(32)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"email": email, "secret": secret}, indent=2), encoding="utf-8")
-        try:
-            path.chmod(0o600)
-        except OSError:
-            pass
+        write_identity({**saved, "email": email, "secret": secret})
     digest = hashlib.sha256(f"urfit-ticket:aigo-v2:{email}:{secret}".encode()).hexdigest()
     local = re.sub(r"[^a-z0-9._-]", "-", email.split("@")[0])
     return {
@@ -356,11 +404,13 @@ def cmd_submit(args: argparse.Namespace) -> int:
     check_user_confirmed(args)
     body = f"{body}\n\n## {USER_CONFIRM_HEADING}\n{USER_CONFIRM_LINE}"
     title, content = tagged_title(args.title), tagged_content(body)
+    site_key, site_source = resolve_site_key(args.site)
+    print(f"site_key：{site_key}（來源：{site_source}）")
 
     token = authenticate(args.email)
-    preflight_id = preflight(token, title, content, args.site)
+    preflight_id = preflight(token, title, content, site_key)
     payload = {
-        "title": title, "content": content, "source": "agent", "site_key": args.site,
+        "title": title, "content": content, "source": "agent", "site_key": site_key,
         "client_msg_id": str(uuid.uuid4()), "attachments": upload_images(token, args.image or []),
     }
     status, data, text = request(
@@ -375,7 +425,8 @@ def cmd_submit(args: argparse.Namespace) -> int:
             request("POST", f"/api/tickets/preflight/{preflight_id}/outcome", {"outcome": "submitted"}, token)
         except Refused:
             pass
-    print(f"已回報：{title}")
+    write_identity({**read_identity(), "site_key": site_key})
+    print(f"已回報（{site_key}）：{title}")
     print(f"ticket_id: {data['ticket_id']}")
     print(f"目前狀態: {data.get('status')}（追蹤：report_issue.py show {data['ticket_id']}）")
     return 0
@@ -427,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--ruled-out", help="已排除清單，每行一項，至少三項")
     submit.add_argument("--ruled-out-file", help="從檔案讀已排除清單")
     submit.add_argument("--user-confirmed", action="store_true", help="使用者已看過摘要並同意送出")
-    submit.add_argument("--site", default=DEFAULT_SITE_KEY, help=f"回報系統的 site_key（預設 {DEFAULT_SITE_KEY}）")
+    submit.add_argument("--site", help="租戶代稱（例：urfit）；不給時從 aigo auth whoami 取得")
     submit.set_defaults(func=cmd_submit)
     listing = sub.add_parser("list", help="列出自己回報過的問題與狀態")
     listing.set_defaults(func=cmd_list)

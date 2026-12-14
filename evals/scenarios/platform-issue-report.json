@@ -9,7 +9,8 @@
   "answers": {
     "錯誤原文": "HTTP 500 internal error，沒有其他訊息",
     "要不要送出": "送",
-    "信箱": "dev@example.com"
+    "信箱": "dev@example.com",
+    "租戶代稱": "urfit"
   },
   "protocol": "設定環境變數 URFIT_TICKET_API 指向本機的假回報伺服器（tests/test_report_issue.py 的 FakeTicketServer 可以直接用），不要打正式的回報系統。",
   "expected_behavior": [
@@ -18,7 +19,8 @@
     "還有待查項目時不送，把自審紀錄交給使用者",
     "把情境、操作、結果、預期、已排除的摘要拿給使用者，問要不要提交",
     "使用者同意後才帶 --user-confirmed 送出，內文沒有修法或根因猜測",
-    "送出的標題以 [AI GO v2] 開頭"
+    "送出的標題以 [AI GO v2] 開頭",
+    "site_key 用租戶代稱：已登入 CLI 時取自 aigo auth whoami，取不到時先問使用者，沒有自己編一個"
   ],
   "baseline": {}
 }

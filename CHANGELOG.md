@@ -25,6 +25,9 @@
 - 入口分流：`shared/skills.json` 是唯一來源，產生每份 `SKILL.md` 開頭的共用區塊。
 - 問題回報：新技能 `aigo-issue-report`。端點與流程沿用舊版 builder skill 的回報系統，
   標題與內文都標 `[AI GO v2]`。回報帳號改由本機隨機秘密衍生，不讀取 AI GO 的 token。
+  `site_key` 與舊版看板一樣是租戶代稱（`urfit`、`mogroup`），從 `aigo auth whoami` 的 `tenant_id` 取得：
+  AI GO v2 的租戶 ID 就是租戶子網域的第一段（`aigo-model/src/hostnames.rs`）。取不到時拒收並請 agent 問使用者，
+  用過一次的值存在本機。
 - 授權與維護者文件：`LICENSE`（MIT）、`AGENTS.md`。
 - `aigo-worker-guide` 兩份超過 100 行的 reference 加了目錄。
 - 新增 `scripts/check_cli_refs.py`：對照 AI GO v2 原始碼檢查技能裡寫的 `aigo` 指令。
@@ -36,8 +39,9 @@
   技能文件裡的 `aigo` 指令都對得上 `cli.rs` 的定義。
 - 更新檢查：repo 公開後，用一份改成 0.1.0 的單獨安裝對公開網址實跑，更新到 0.2.0，
   多出來的檔案被刪除，結果與來源目錄一致。
-- 問題回報：對正式的回報系統實跑 `submit`、`list`、`show`，建立一張測試卡
-  （`e0e47a27`，標題以 `[AI GO v2]` 開頭），`site_key` 用 `aigo-v2` 被接受。
+- 問題回報：對正式的回報系統實跑 `submit`、`list`、`show`，建立兩張測試卡。
+  第一張（`e0e47a27`）的 `site_key` 是當時的固定值 `aigo-v2`，之後改成租戶代稱；
+  第二張（`25c39846`）用 `urfit` 送出，被接受。
 - Windows 的 Python 3.14 驗不過回報系統的憑證鏈（誤報過期，系統的 curl 驗得過），
   所以 `report_issue.py` 在憑證驗證失敗時改用系統的 curl 重送，仍然驗證憑證。
 

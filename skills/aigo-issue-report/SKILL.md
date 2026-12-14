@@ -47,7 +47,7 @@ metadata:
 | 2 | agent | 還有「待查」就不報，把自審紀錄交給使用者 |
 | 3 | agent | 全部排除後，把摘要拿給使用者（格式見該檔第 3 節），問要不要提交給開發團隊 |
 | 4 | 使用者 | 決定送或不送 |
-| 5 | agent | 使用者同意才帶 `--user-confirmed` 送出；第一次送出要有回報者信箱 |
+| 5 | agent | 使用者同意才帶 `--user-confirmed` 送出；第一次送出要有回報者信箱與租戶代稱（見第 4 節） |
 | 6 | agent | 把 `ticket_id` 告訴使用者，之後用 `show` 查回覆 |
 
 ## 3. 怎麼寫
@@ -77,6 +77,10 @@ python scripts/report_issue.py show <ticket_id>
 ```
 
 - `--email` 只需要給一次，之後存在本機的 `~/.aigo-v2-skills/report_identity.json`。
+- 卡片的 `site_key` 是租戶代稱（例：`urfit`、`mogroup`），開發團隊靠它分辨是哪個租戶。依序取用：
+  `--site`、環境變數 `AIGO_REPORT_SITE_KEY`、`aigo auth whoami` 的 `tenant_id`、上次用過的值。
+  AI GO v2 的租戶 ID 就是租戶子網域的第一段，所以登入 aigo CLI 後不必另外問。
+  都取不到時腳本會拒收；這時問使用者租戶代稱，不要猜。送出前把要用的 `site_key` 放進給使用者看的摘要。
 - 截圖用 `--image`，可重複，最多 10 張，單張 8MB 以內。
 - 被限流（HTTP 429）時腳本不重試，照訊息等待後再送一次，不要連續重送。
 
@@ -84,7 +88,7 @@ python scripts/report_issue.py show <ticket_id>
 
 - 第一次送出會在回報系統建立一個回報帳號。帳號由回報者信箱與本機隨機產生的秘密衍生，
   AI GO 的 token 與密碼都不會送出。
-- 開發團隊在卡片上看得到回報者信箱、標題、內文與截圖。
+- 開發團隊在卡片上看得到租戶代稱、回報者信箱、標題、內文與截圖。
 - 身分檔刪除或換信箱後會變成另一個回報帳號，`list` 只看得到目前帳號送過的回報；
   舊回報仍在開發團隊那邊。
 - 回報系統的網址可用環境變數 `URFIT_TICKET_API` 覆寫（測試用）。

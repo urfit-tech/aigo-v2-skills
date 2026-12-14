@@ -83,7 +83,7 @@ GOOD = ["submit", "部署回 500", "--given", "想把 Worker 部署到 shop 專�
         "--ruled-out", "版本一致\n已登入且目標正確\n最小設定可重現"]
 
 
-class ReportTests(unittest.TestCase):
+class ReportBase(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.server = FakeTicketServer()
@@ -91,10 +91,12 @@ class ReportTests(unittest.TestCase):
         env = mock.patch.dict(os.environ, {
             "URFIT_TICKET_API": self.server.url,
             "AIGO_V2_REPORT_IDENTITY_FILE": str(self.tmp / "identity.json"),
+            "AIGO_V2_REPORT_NO_CLI": "1",
         })
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop("AIGO_REPORT_EMAIL", None)
+        os.environ.pop("AIGO_REPORT_SITE_KEY", None)
 
     def run_cli(self, argv):
         out = io.StringIO()
@@ -102,6 +104,8 @@ class ReportTests(unittest.TestCase):
             code = ri.main(argv)
         return code, out.getvalue()
 
+
+class ReportTests(ReportBase):
     def test_gates_refuse_before_any_request(self):
         cases = {
             "缺「結果」": ["submit", "t", "--given", "a", "--when", "b", "--ruled-out", "1\n2\n3", "--user-confirmed"],
@@ -118,12 +122,14 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(self.server.requests, [], "閘門拒收時不能送出任何請求")
 
     def test_submit_tags_title_and_content(self):
-        code, out = self.run_cli(["--email", "Dev@Example.com", *GOOD, "--user-confirmed"])
+        code, out = self.run_cli(["--email", "Dev@Example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
         self.assertEqual(code, 0, out)
         ticket = self.server.tickets[0]
         self.assertTrue(ticket["title"].startswith("[AI GO v2] "))
         self.assertTrue(ticket["content"].startswith("> [AI GO v2] 來源：aigo-v2-skills "))
-        self.assertEqual(ticket["site_key"], "aigo-v2")
+        self.assertEqual(ticket["site_key"], "urfit")
+        preflight_body = next(data for _, path, data, _ in self.server.requests if path == "/api/tickets/preflight")
+        self.assertEqual(preflight_body["site_key"], "urfit")
         self.assertEqual(ticket["source"], "agent")
         self.assertEqual(ticket["preflight_id"], "pf1")
         self.assertIn("## 已排除（回報前自審）", ticket["content"])
@@ -138,7 +144,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(len(ri.tagged_title("長" * 200)), ri.MAX_TITLE)
 
     def test_account_is_derived_from_local_secret(self):
-        self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed"])
+        self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
         saved = json.loads((self.tmp / "identity.json").read_text(encoding="utf-8"))
         self.assertEqual(saved["email"], "dev@example.com")
         self.assertEqual(len(saved["secret"]), 64)
@@ -154,7 +160,7 @@ class ReportTests(unittest.TestCase):
                          ["/api/auth/login", "/api/tickets"])
 
     def test_email_is_required_the_first_time(self):
-        code, out = self.run_cli([*GOOD, "--user-confirmed"])
+        code, out = self.run_cli([*GOOD, "--user-confirmed", "--site", "urfit"])
         self.assertEqual(code, 1)
         self.assertIn("--email", out)
         self.assertEqual(self.server.requests, [])
@@ -166,11 +172,67 @@ class ReportTests(unittest.TestCase):
 
     def test_rate_limit_is_reported_without_retry(self):
         self.server.rate_limit = True
-        code, out = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed"])
+        code, out = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
         self.assertEqual(code, 1)
         self.assertIn("429", out)
         self.assertIn("42", out)
         self.assertEqual(len(self.server.requests), 1)
+
+
+class SiteKeyTests(ReportBase):
+    def fake_whoami(self, stdout: bytes, returncode: int = 0):
+        completed = mock.Mock(stdout=stdout, returncode=returncode)
+        return [
+            mock.patch.dict(os.environ, {"AIGO_V2_REPORT_NO_CLI": ""}),
+            mock.patch.object(ri.shutil, "which", lambda name: "aigo"),
+            mock.patch.object(ri.subprocess, "run", lambda *a, **k: completed),
+        ]
+
+    def test_site_key_comes_from_whoami_tenant(self):
+        patches = self.fake_whoami(b'{"tenant_id": "MoGroup", "principal_id": "p1", "aal": 2}')
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.assertEqual(ri.resolve_site_key(None), ("mogroup", "aigo auth whoami"))
+        self.assertEqual(ri.resolve_site_key("urfit"), ("urfit", "--site"), "--site 優先")
+
+    def test_whoami_failure_falls_back_to_saved_value(self):
+        for patch in self.fake_whoami(b"error: not logged in", returncode=1):
+            patch.start()
+            self.addCleanup(patch.stop)
+        with self.assertRaises(ri.Refused) as ctx:
+            ri.resolve_site_key(None)
+        self.assertIn("--site", str(ctx.exception))
+        ri.write_identity({"site_key": "urfit"})
+        self.assertEqual(ri.resolve_site_key(None), ("urfit", "上次使用的值"))
+
+    def test_env_beats_whoami(self):
+        for patch in self.fake_whoami(b'{"tenant_id": "mogroup"}'):
+            patch.start()
+            self.addCleanup(patch.stop)
+        with mock.patch.dict(os.environ, {"AIGO_REPORT_SITE_KEY": "urfit"}):
+            self.assertEqual(ri.resolve_site_key(None), ("urfit", "AIGO_REPORT_SITE_KEY"))
+
+    def test_invalid_site_key_is_refused(self):
+        for bad in ("aigo v2", "-urfit", "urfit.ai-go.app", "租戶"):
+            with self.subTest(bad), self.assertRaises(ri.Refused):
+                ri.resolve_site_key(bad)
+
+    def test_missing_site_key_refuses_before_any_request(self):
+        code, out = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed"])
+        self.assertEqual(code, 1)
+        self.assertIn("租戶代稱", out)
+        self.assertEqual(self.server.requests, [])
+
+    def test_site_key_is_remembered_after_submit(self):
+        code, _ = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
+        self.assertEqual(code, 0)
+        saved = json.loads((self.tmp / "identity.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["site_key"], "urfit")
+        self.assertIn("secret", saved, "記住 site_key 不能蓋掉回報身分")
+        code, _ = self.run_cli([*GOOD, "--user-confirmed"])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.server.tickets[-1]["site_key"], "urfit")
 
 
 if __name__ == "__main__":
