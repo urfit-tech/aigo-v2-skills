@@ -345,6 +345,23 @@ binding = "BROWSER"
 name = "MAILER"
 ```
 
+### 使用 Resend 寄信
+
+先在 Resend 驗證寄件網域。將專案的 `RESEND_API_KEY` 放在本機 Worker 的 `.dev.vars` 或 `.env`。如果設定了 `[secrets] required`，請把 `RESEND_API_KEY` 加到清單。本機寄信不會自動沿用終端機或平台的金鑰。部署時在目標專案建立同名 Secret，並執行 `aigo deploy --project <project> --secret RESEND_API_KEY`。
+
+```ts
+const { messageId } = await env.MAILER.send({
+  from: "support@example.com",
+  to: "customer@example.net",
+  subject: "已收到您的來信",
+  text: "我們會盡快回覆。",
+});
+```
+
+`send()`、`message.forward()` 與 `message.reply()` 以 TLS 連線至 `smtp.resend.com:465`。轉寄時以收信地址作為寄件者，該網域也須在 Resend 驗證。原信的 `Reply-To` 會保留，未指定時使用原寄件者。部署後若要收信，另設 `AIGO_EMAIL_INBOUND_SECRET`，由上游以 Bearer 或 Basic 驗證呼叫 `POST /cdn-cgi/handler/email`。
+
+### 使用 Workers AI
+
 ```ts
 // Workers AI（支援 shape: "openai" | "workers_ai" | "legacy"）
 const answer = await env.AI.run(

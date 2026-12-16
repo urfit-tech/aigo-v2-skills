@@ -63,7 +63,7 @@ description: >-
 | --- | --- | --- |
 | **Workers AI** | `[ai] binding = "AI"` | `env.AI.run(model, inputs, { shape })` 支援文字、SSE 串流、tool calling、JSON Schema 與 embeddings。部署預設走平台 AI Gateway；本機設 `OPENROUTER_API_KEY` 或 `ORANGE_AI_BASE_URL` + `ORANGE_AI_API_KEY`（及選用 `ORANGE_AI_MODELS`）。 |
 | **Hyperdrive** | `[[hyperdrive]]` | 直連外部 PostgreSQL 或 MySQL（`env.HD.connectionString` / `connect()`）。部署以 Secret 提供 `AIGO_HYPERDRIVE_<BINDING>`；本機可用 `localConnectionString` 或 `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>`。 |
-| **Email** | `[[send_email]]` | 以 `ORANGE_EMAIL_SMTP_URL` 寄信；`POST /cdn-cgi/handler/email` 收信（部署須設 `ORANGE_EMAIL_INBOUND_SECRET` 驗證 Bearer/Basic）。 |
+| **Email** | `[[send_email]]` | 寄信、轉寄與回覆使用專案的 `RESEND_API_KEY`。收信入口為 `POST /cdn-cgi/handler/email`，部署時以 `AIGO_EMAIL_INBOUND_SECRET` 驗證 Bearer 或 Basic。 |
 | **Browser Rendering** | `[browser] binding = "BROWSER"` | 將 `ORANGE_BROWSER_CDP_URL` 指向受信任的 Chromium CDP 端點，搭配 `@cloudflare/puppeteer` 操作頁面。 |
 | **Sandbox & Worker Loader** | `[[containers]]` / `[[worker_loaders]]` | 支援 `@cloudflare/sandbox`、`ctx.container` 與動態載入 isolate，由本機 Docker（`AIGO_ISOLATE_IMAGE`）或獨立主機 `scripts/worker-isolate-provider.mjs`（支援 `docker`、`agentos`、`e2b`、`daytona`、`freestyle`）執行。 |
 | **Secrets Store & Version** | `[[secrets_store_secrets]]` / `[version_metadata]` | Secrets Store 依 binding 名稱讀取環境變數；Version Metadata 提供 `id`、`tag`、`timestamp`。 |
