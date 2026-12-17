@@ -2,7 +2,7 @@
 
 ## 0.5.3
 
-- 新增 Container Service 的 GitHub Actions 範例。預設用 `aigo up` 上傳原始碼，由平台建置與部署；映像要放在自己的 registry 時，改用 aigo-builder 建映像再透過 API 更新服務的 `image`，並說明節點架構與私有映像的拉取設定。
+- 新增 Container Service 的 GitHub Actions 範例：用 `aigo up` 上傳原始碼，由平台建置與部署，等建置成功並完成部署才算通過。
 
 ## 0.5.2
 
