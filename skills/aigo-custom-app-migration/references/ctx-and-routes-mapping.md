@@ -76,5 +76,5 @@ crons = [
    - 現行 `aigo-rs` Runner 支援回傳單一或多個 `Set-Cookie` 標頭，並支援 `Headers.getAll("Set-Cookie")`。注意帶有 `Set-Cookie`（且非 `public`/`immutable`）的回應不會寫入共享 Cache。
 3. **Bundle 打包限制**：
    - `aigo deploy` 靜態追蹤專案內的相對匯入與已安裝的 `node_modules` 套件。
-   - 單一檔案上限 **10 MiB**，整包總計上限 **50 MiB**。
+   - Worker 不設單檔或整包的固定大小上限。估算儲存用量時要計入二進位檔案的 Base64 編碼與 JSON 格式開銷。
    - 專案目錄內的 `.env*` 與 `.dev.vars*` 會自動從上傳 Bundle 排除；任何符號連結（symlink）或跳出專案根目錄的路徑都會被拒絕。

@@ -76,7 +76,7 @@ aigo --api-url https://console.example.com doctor --context prod --output json
 aigo types
 aigo types --check
 
-# 2. 離線診斷 Worker 入口、npm 匯入、模組規則與 10 MiB / 50 MiB 打包限制
+# 2. 離線診斷 Worker 入口、npm 匯入與模組規則，查看打包檔案數及位元組數
 aigo doctor -c wrangler.toml --json
 
 # 3. 本機啟動 Worker 與模擬 Bindings（預設 127.0.0.1:8787）

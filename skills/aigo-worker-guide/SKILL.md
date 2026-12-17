@@ -13,7 +13,7 @@ description: >-
 
 - **常駐容器 + S3 Bundle 快路徑**：每個 Worker 對應一個 Kubernetes `Deployment`（預設 1 副本，不縮容至 0；`CloudSaas` 模式強制套用 `gVisor` 沙箱）。部署時直接打包 ESM / TS / Wasm / 靜態資產上傳至平台物件儲存，**免跑 Dockerfile / BuildKit 映像建置**。
 - **禁止指定 `image`**：Worker 一律使用平台受管的 `aigo-node22` Runner 映像；在 CLI、`aigo.toml` Blueprint 或 API 為 Worker 指定 `image` 會直接被拒絕（400）。
-- **Bundle 體積硬上限**：單一檔案 **≤ 10 MiB**、整包總計 **≤ 50 MiB**，專案內不可包含跳出工作目錄的路徑或符號連結（symlink）。
+- Worker 的 **Bundle 不設單檔或整包的固定大小上限**。用 `aigo doctor -c wrangler.toml --json` 查看打包檔案數與編碼前的位元組數。二進位檔案轉成 Base64 後約增加三分之一，請預留儲存配額、上傳時間和解包空間。打包時仍會拒絕符號連結與跳出工作目錄的路徑。
 - **設定檔探索順序**：省略 `-c` 時依序尋找 `wrangler.toml` → `wrangler.jsonc` → `wrangler.json`；單一 Worker 省略 `--env` 且未設 `main` 與 `assets` 時（如 Vite 外掛專案），`dev` 與 `deploy` 會自動讀取 `.wrangler/deploy/config.json`。
 
 ---

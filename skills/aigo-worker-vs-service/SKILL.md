@@ -21,7 +21,7 @@ description: >-
 | **執行環境** | 平台固定的受管 `aigo-node22` 映像（Node.js 22.16+ + WebAssembly）；**禁止自訂 `image`** | 任意 OCI 容器映像（Dockerfile、Railpack 自動建置或現成 Registry Image） |
 | **支援語言與原生依賴** | JavaScript / TypeScript / ESM / CJS / WebAssembly（無法 `apt install` 系統執行檔或編譯原生 C++ addon） | **任意語言與系統環境**（Rust、Go、Python C-ext / PyTorch、Java、FFmpeg、LibreOffice、Chromium 等） |
 | **部署管道與速度** | **S3 Bundle 快路徑**：直接打包原始碼與靜態資產上傳物件儲存，免跑容器映像建置，秒級發布 | **OCI 映像管道**：拉取既有 Image，或經叢集內 BuildKit / Railpack 建置完成後再 Rollout |
-| **產物大小上限** | 單一檔案 **≤ 10 MiB**、Bundle 總大小 **≤ 50 MiB** | 依 OCI Registry 與節點磁碟容量而定（適合大型框架與系統依賴） |
+| **產物大小** | 不設單檔或整包的固定上限，須預留儲存配額與 Pod 解包空間 | 依 OCI Registry 與節點磁碟容量而定（適合大型框架與系統依賴） |
 | **網路接入協定** | L7 **HTTP / SSE / WebSocket**（經 `aigo-gateway`） | L7 HTTP / SSE / WebSocket，**另支援開放公網 L4 TCP / UDP 連接埠**（`aigo ports open`，需 AAL3） |
 | **檔案系統與持久化磁碟** | `/bundle` 唯讀、`/tmp` 事件級暫存（無持久化磁碟卷） | **支援掛載持久化儲存卷 (`volumes` / PVC)**，可指定 `mount_path` 與 `size_gb` |
 | **內建有狀態與平台能力** | **開箱即用**：KV、D1 (SQLite)、Managed Postgres (`[[databases]]`)、R2、Durable Objects（單一持有者租約 + 休眠 WS + Alarm）、Queues、Workflows、Rate Limit、跨副本 Cache、Assets SPA、Workers AI | 無注入式 JS Bindings；透過環境變數／`secret_refs` 連線同專案受管資料庫（Postgres / Valkey / MySQL / MariaDB）或外部服務 |
@@ -39,7 +39,7 @@ description: >-
 1. **這是資料庫、快取或現成開源軟體嗎？**
    - 若需要 **PostgreSQL、Valkey (Redis 相容)、MySQL 或 MariaDB** → **不要**自己跑無保護的通用容器，優先使用專案的 **Managed Database**（Blueprint `[[databases]]` 或平台資料庫功能，含儲存卷與備份排程）。
    - 若要部署 **WordPress、Miniflux、Nginx、Ollama** 等標準開源應用 → 先執行 `aigo templates list --json` 檢查是否有官方 **Catalog v3 範本**；若有，優先走 `aigo templates export` 標準流程。
-2. **是否需要非 JS/TS/Wasm 執行環境、原生系統套件、自訂 Base Image 或 > 50 MiB 產物？**
+2. **是否需要非 JS/TS/Wasm 執行環境、原生系統套件或自訂 Base Image？**
    - 例如 Go / Rust / Python FastAPI / PyTorch / FFmpeg / Playwright Chromium 本體 / 自訂系統 binary → 選 **Container Service**。
    - *例外*：舊版 AI-GO Custom App 搬遷且希望整批保留既有 Python Action 腳本時，可依 `aigo-custom-app-migration` 評估以 Pyodide 跑在 Worker 內；全新開發的 Python 服務一律選 Container Service。
 3. **是否需要公網原始 L4 TCP/UDP 連接埠，或掛載持久化檔案系統卷 (PVC)？**
@@ -61,7 +61,7 @@ description: >-
 | 輕量 AI Agent / Tool Calling / RAG 前門 | **Worker** | 原生 `[ai]` 對接平台 AI Gateway，長流程可搭配 `[[workflows]]` 持久化步驟 |
 | 舊版 AI-GO `CustomApp` (Builder App) 搬遷 | **Worker** | 前端 SPA + 資料表 API + 排程與 R2 檔案完全契合 Worker 模型 |
 | 舊版 AI-GO `HostedApp`（自訂 App）搬遷 | **Container Service**（純薄層 Node API 可評估轉 Worker） | 原生即為 zbpack / Dockerfile 容器映像，直接以 `--image` 或 `aigo up` 部署最穩妥 |
-| Next.js / Nuxt 等依賴完整 Node 伺服器或超過 50 MiB 的大型 SSR 專案 | **Container Service**（輕量 Vite SSR / Hono 則選 Worker） | 大型 SSR 產物與圖片最佳化原生套件易超過 50 MiB Bundle 限制，走 Railpack/Dockerfile 更穩定 |
+| Next.js / Nuxt 等依賴完整 Node 伺服器或原生套件的 SSR 專案 | **Container Service**（輕量 Vite SSR / Hono 則選 Worker） | 可用 Railpack 或 Dockerfile 安裝圖片最佳化等原生相依套件 |
 | Python FastAPI / Django / 資料分析 / PDF 與影音處理 | **Container Service** | 需原生 Python 生態系、C 擴充與系統函式庫，並可設定自訂 CPU/RAM `resources` |
 | Rust / Go 高吞吐微服務、自訂 TCP/UDP 服務 | **Container Service** | 原生編譯 binary 映像極小，支援自訂健康檢查 `probes` 與 `aigo ports open` L4 埠 |
 | 既有 `docker-compose.yaml` 多容器專案匯入 | **Container Service (+ Managed DB)** | 直接用 `aigo deploy --project <p> --compose docker-compose.yaml` 自動轉譯服務與受管資料庫 |
@@ -111,4 +111,4 @@ wrangler_toml = "name = \"studio-web\"\nmain = \"src/index.ts\"\n"
 - **從 Worker 轉為獨立容器 / Container Service**：
   - 執行 `aigo deploy --dry-run --outdir ./docker-out` 可在不連線平台的情況下，將 Worker 連同 `aigo-rs` Node 22 Runner 匯出為標準 `Dockerfile` 建置目錄。注意匯出映像不含平台的 `aigo-worker-host`（KV / D1 / DO / Queue 服務），若有使用這些有狀態 Bindings，轉為一般 Container Service 前需改接 PostgreSQL / Valkey / S3。
 - **從薄層 Node.js Container Service 收斂為 Worker**：
-  - 若某個 Container Service 只是跑無原生 C++ addon 的 Node.js HTTP API（如 Hono、itty-router 或標準 Fetch handler）或純靜態前端，移除 `Dockerfile`，補上 `wrangler.toml`，以 `aigo doctor -c wrangler.toml --json` 確認相依套件可靜態打包且小於 50 MiB，即可改走免建置映像的 Worker 快路徑。
+  - 若某個 Container Service 只是跑無原生 C++ addon 的 Node.js HTTP API（如 Hono、itty-router 或標準 Fetch handler）或純靜態前端，移除 `Dockerfile`，補上 `wrangler.toml`，以 `aigo doctor -c wrangler.toml --json` 確認相依套件可靜態打包，即可改走免建置映像的 Worker 快路徑。

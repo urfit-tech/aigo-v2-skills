@@ -60,7 +60,7 @@ description: >-
 | **適用情境** | 單一或少數核心應用、希望長期演進、移除歷史包袱 | 大量遺留應用整批搬遷、數萬行 Python Actions、要求前端零修改 |
 | **前端處理** | 以 Vite / esbuild 建置至 `public/`，由 `[assets]` 原生託管 SPA；逐步改呼乾淨的 `/api/*` | 前端原始碼零修改，`esbuild` 打包並於 `index.html` 注入 `window.__API_BASE__` 等全域變數 |
 | **Action 執行** | 將 `actions/*.py` 改寫為 TypeScript 路由／函式，直接呼叫 `env.DB`、`env.FILES`、`env.AI`、`fetch` | 在 Worker 內建 `/api/v1/*` 相容路由，以 `worker_threads` + Pyodide 原碼執行 `actions/*.py` |
-| **Bundle 體積與冷啟動** | 極小（通常 < 2 MiB）、啟動最快、記憶體極省 | 含精簡 Pyodide 與 `.whl`（需嚴控在 50 MiB 上限內），冷啟動約 1 秒、RSS 約 155–235 MB |
+| **Bundle 體積與冷啟動** | 極小（通常 < 2 MiB）、啟動最快、記憶體極省 | 含精簡 Pyodide 與 `.whl`，冷啟動約 1 秒、RSS 約 155–235 MB |
 
 ---
 
@@ -153,7 +153,7 @@ description: >-
 - `aigo-node22` 沒有 `WebAssembly.Suspending` (JSPI)，但完整支援 `node:worker_threads`、`SharedArrayBuffer` 與 `Atomics.wait`。請將 Pyodide 跑在獨立 worker thread，讓同步的 `ctx.*` 透過 `SharedArrayBuffer` + `Atomics.wait` 阻塞等待主執行緒完成非同步 Binding RPC。
 - Worker thread 內呼叫 `loadPyodide` **必須**自訂 `stdout` 與 `stderr` callback，否則預設寫入 fd 會拋出 `"fd" argument must be of type number`。
 - **禁止**在 `wrangler.toml` 宣告 `[wasm_modules]` 載入 Pyodide（會觸發 Worker Wasm 預編譯錯誤）；將精簡版 Pyodide 與實際 `import` 到的 `.whl` 作為一般檔案或靜態資產隨 Bundle 讀取。
-- **Bundle 大小硬上限**：`aigo deploy` 限制**單一檔案 ≤ 10 MiB**、**Bundle 總計 ≤ 50 MiB**，且不允許符號連結（symlink）。務必用靜態 import 掃描只打包該 App 實際用到的 wheels。
+- 用靜態 import 掃描**只打包該 App 實際用到的 wheels**，減少上傳量、儲存用量與啟動時的解包時間。`aigo deploy` 仍會拒絕符號連結（symlink）。
 
 ---
 
@@ -163,7 +163,7 @@ description: >-
    ```sh
    aigo doctor -c wrangler.toml --json
    ```
-   確認 `bundle.status` 為 `ok`，無無法解析的匯入或超過 10 MiB / 50 MiB 上限的檔案。
+   確認 `bundle.status` 為 `ok`，並用 `bundle.files` 和 `bundle.bytes` 檢查是否打包了多餘的相依套件。
 2. **本機開發與排程實測**：
    ```sh
    aigo dev -c wrangler.toml --test-scheduled
