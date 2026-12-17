@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "aigo-skills",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "description": "Install and operate AI-GO, migrate Custom Apps, build Workers, and choose between Workers and Container Services.",
       "source": {
         "source": "local",

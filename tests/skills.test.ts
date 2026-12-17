@@ -45,6 +45,19 @@ test("maintenance and scenario links resolve", () => {
   localLinks(join(root, "tests/scenarios.md"));
 });
 
+test("installer previews and writes use the same explicit bundle directory", () => {
+  const commands = cliExamples(join(skills, "aigo-install/SKILL.md"))
+    .filter(({ command, checkFlags }) => checkFlags && command.startsWith("aigo-install install "))
+    .map(({ command }) => command);
+  const previews = commands.filter((command) => command.endsWith(" --dry-run"));
+  const writes = commands.filter((command) => !previews.includes(command));
+  expect(writes.length).toBeGreaterThan(0);
+  for (const command of writes) {
+    expect(command).toMatch(/ --output-dir \S+/);
+  }
+  expect(previews).toEqual(writes.map((command) => command + " --dry-run"));
+});
+
 test("standalone remote workflows keep the confirmed control plane across commands", () => {
   for (const name of names) {
     const entry = readFileSync(join(skills, name, "SKILL.md"), "utf8");

@@ -16,19 +16,25 @@ For authorized operators only. Verify the internal executable with `aigo-install
    - Base domain (for example `example.com`) and TLS choice: DNS-01 ACME (`--dns-provider` + `--acme-email`), an existing wildcard secret (`--tls-wildcard-secret-name`), self-signed TLS (`--self-signed-tls`), or no wildcard TLS (`--no-wildcard-tls`).
    - Whether external S3 backups (`--s3-endpoint`, `--s3-region`, `--s3-bucket`, `--s3-credentials-source`) or a private image pull secret are required.
 2. Inspect the server or cluster first (read-only) and tell the person what you found.
-3. Preview the generated bundle for the chosen distribution with `--dry-run` before writing files or applying changes:
+3. Choose a private directory outside source control. For a new installation the examples use `./install-bundle`. For a reinstall, locate the original bundle (older installs may use `./aigo-install`) and use its path for **both** commands. Stop if you cannot identify the existing secrets. Preview only the chosen distribution.
 
    ```sh
-   aigo-install install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --dry-run
+   aigo-install install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --output-dir ./install-bundle --dry-run
    ```
 
-4. Wait for an explicit yes, then generate the install bundle to disk:
+   For an existing Kubernetes cluster with self-signed TLS, use this preview.
+
+   ```sh
+   aigo-install install --distribution existing --domain example.com --self-signed-tls --output-dir ./install-bundle --dry-run
+   ```
+
+4. Wait for an explicit yes. Run only the approved command from the same working directory, removing just `--dry-run`. For example, on K3s run
 
    ```sh
    aigo-install install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --output-dir ./install-bundle
    ```
 
-   For an existing Kubernetes cluster, preview the following command with `--dry-run` first and obtain approval for that preview:
+   For the existing cluster example, run
 
    ```sh
    aigo-install install --distribution existing --domain example.com --self-signed-tls --output-dir ./install-bundle
