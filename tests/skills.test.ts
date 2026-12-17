@@ -45,6 +45,64 @@ test("maintenance and scenario links resolve", () => {
   localLinks(join(root, "tests/scenarios.md"));
 });
 
+test("standalone remote workflows keep the confirmed control plane across commands", () => {
+  for (const name of names) {
+    const entry = readFileSync(join(skills, name, "SKILL.md"), "utf8");
+    const target = entry.search(/^\s*export AIGO_API_URL=['"]https:\/\//m);
+    const firstCall = entry.search(/^\s*aigo (?:auth whoami|doctor --context|bootstrap|login)\b/m);
+    expect(target, name).toBeGreaterThanOrEqual(0);
+    expect(firstCall, name).toBeGreaterThan(target);
+    expect(entry, name).not.toMatch(/^\s*aigo --api-url /m);
+  }
+  for (const file of ["install-cli", "sign-in"]) {
+    const reference = readFileSync(
+      join(skills, "aigo-getting-started/references", file + ".md"),
+      "utf8",
+    );
+    expect(reference).toContain("AIGO_API_URL");
+    expect(reference).not.toContain("$api_url");
+  }
+});
+
+test("hybrid blueprint is suitable for a fresh project with single-writer storage", () => {
+  const path = join(skills, "aigo-worker-vs-service/examples/hybrid-project-blueprint/aigo.toml");
+  const blueprint = Bun.TOML.parse(readFileSync(path, "utf8")) as {
+    databases: { engine: string; version: string; backup_schedule_cron?: string }[];
+    services: { replicas: number; volumes?: unknown[] }[];
+  };
+  expect(blueprint.databases.find((db) => db.engine === "valkey")?.version).toBe("8.0");
+  const postgres = blueprint.databases.find((db) => db.engine === "postgres");
+  expect(postgres).toBeDefined();
+  expect(postgres?.backup_schedule_cron).toBeUndefined();
+  for (const service of blueprint.services) {
+    if (service.volumes?.length) expect(service.replicas).toBe(1);
+  }
+});
+
+test("Pyodide bundle rules include the runtime files, Python sources and action", () => {
+  const dir = join(skills, "aigo-custom-app-migration/examples/compat-pyodide-bridge");
+  const manifest = Bun.TOML.parse(readFileSync(join(dir, "wrangler.toml"), "utf8")) as {
+    rules: { type: string; globs: string[] }[];
+  };
+  expect(manifest).toMatchObject({ find_additional_modules: true, base_dir: "." });
+  const files = {
+    "src/python-thread.mjs": "ESModule",
+    "src/python-bootstrap.py": "Text",
+    "actions/sync_report.py": "Text",
+    "python/pyodide/pyodide.mjs": "ESModule",
+    "python/pyodide/pyodide.asm.mjs": "ESModule",
+    "python/pyodide/pyodide.asm.wasm": "Data",
+    "python/pyodide/pyodide-lock.json": "Text",
+    "python/pyodide/python_stdlib.zip": "Data",
+  };
+  for (const [file, type] of Object.entries(files)) {
+    const match = manifest.rules.find((rule) =>
+      rule.globs.some((glob) => new Bun.Glob(glob).match(file)),
+    );
+    expect(match?.type, file).toBe(type);
+  }
+});
+
 test("CLI checks include optional deployment flags assembled in Bash", () => {
   const path = join(skills, "aigo-cli/examples/ci-worker-deploy.sh");
   const deploy = cliExamples(path).find(({ command }) => command.startsWith("aigo deploy "));

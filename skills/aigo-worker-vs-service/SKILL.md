@@ -78,7 +78,14 @@ description: >-
 
 ### 混合架構 `aigo.toml` Blueprint 最小骨架
 
-可透過 `aigo deploy --project <proj> --export-blueprint > aigo.toml` 匯出現況，或在 Blueprint 同時編排三者（注意：`[[workers]]` **不可**包含 `image` 欄位）：
+單純選型或撰寫 Blueprint 不需要登入。若要匯出現況，先換成已確認的控制面網址和專案，在同一個 shell 核對 `tenant_id`、`principal_id` 和 `roles`。換 shell 時重新匯出網址並核對身分。
+
+```sh
+export AIGO_API_URL='https://team.example.com'
+aigo auth whoami
+```
+
+身分符合才執行 `aigo deploy --project media-studio --export-blueprint`。部署會直接套用變更，先說明影響並取得同意。以下骨架同時編排三者，`[[workers]]` 不可包含 `image`。
 
 ```toml
 version = 1
@@ -102,7 +109,7 @@ access_gated = true
 wrangler_toml = "name = \"studio-web\"\nmain = \"src/index.ts\"\n"
 ```
 
-- **若要撰寫包含受管 PostgreSQL + Valkey、Service `resources` / `probes` / `volumes` 與前門 Worker 共用資料庫及佇列的完整生產級 Blueprint**：讀取 [`./examples/hybrid-project-blueprint/aigo.toml`](./examples/hybrid-project-blueprint/aigo.toml)。
+[混合專案範例](./examples/hybrid-project-blueprint/aigo.toml) 示範 PostgreSQL、Valkey `8.0`、轉檔服務和前門 Worker。轉檔服務掛載 ReadWriteOnce 磁碟，維持單一副本。設定 PostgreSQL 備份目的地後才能加排程。部署前換成實際映像、網域與 Secret 名稱，並備妥 Worker 原始碼和靜態資產。
 
 ---
 

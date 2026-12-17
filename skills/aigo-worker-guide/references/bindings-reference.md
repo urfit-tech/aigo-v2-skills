@@ -127,7 +127,7 @@ const updated = await env.FILES.put("state.json", nextJson, {
 ```
 
 - **分塊與上限**：原生後端以 **8 MiB** 分塊寫入，單次上傳或 Multipart 單一分段上限為 **5 GiB - 5 MiB**；覆寫或刪除後舊分塊保留至少 5 分鐘供既有串流讀完。
-- **切換外部 S3 後端**：為特定 bucket 設定 Secret／環境變數 `ORANGE_R2_<BUCKET>_S3_ENDPOINT`（bucket 名轉大寫、非英數改底線，如 `shop-assets` -> `ORANGE_R2_SHOP_ASSETS_S3_ENDPOINT`）及同前綴 `ACCESS_KEY_ID`、`SECRET_ACCESS_KEY`（或共用 `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`），選填 `BUCKET` 與 `REGION`。
+- **切換外部 S3 後端**：為特定 bucket 設定 Secret／環境變數 `AIGO_R2_<BUCKET>_S3_ENDPOINT`（bucket 名轉大寫、非英數改底線，如 `shop-assets` -> `AIGO_R2_SHOP_ASSETS_S3_ENDPOINT`）及同前綴 `ACCESS_KEY_ID`、`SECRET_ACCESS_KEY`（或共用 `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`），選填 `BUCKET` 與 `REGION`。
 
 ---
 
@@ -187,8 +187,8 @@ export class ChatRoom extends DurableObject<Env> {
 const stub = env.ROOM.getByName("general");
 await stub.postMessage("Alice", "Hello!");
 
-// OpenOrange 擴充：完整複製某個 DO 的 SQL、KV 與 Facets 到新名稱（不含連線與 Alarm）
-const forked = await env.ROOM.orange.fork(stub.id, { name: "general-snapshot" });
+// AI-GO 擴充：完整複製某個 DO 的 SQL、KV 與 Facets 到新名稱（不含連線與 Alarm）
+const forked = await env.ROOM.aigo.fork(stub.id, { name: "general-snapshot" });
 ```
 
 - **狀態保存鐵律**：跨請求／跨副本狀態**必須**寫入 `this.ctx.storage`（SQL 或 KV）；類別實例上的 JS 屬性僅存在於當次持有租約的 runner 記憶體中。
@@ -245,7 +245,7 @@ class_name = "OrderFulfillmentWorkflow"
 ```
 
 ```ts
-import { WorkflowEntrypoint, WorkflowEvent, WorkflowStep } from "cloudflare:workflows";
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 
 export class OrderFulfillmentWorkflow extends WorkflowEntrypoint<Env, { orderId: string }> {
   async run(event: WorkflowEvent<{ orderId: string }>, step: WorkflowStep) {
@@ -262,6 +262,7 @@ export class OrderFulfillmentWorkflow extends WorkflowEntrypoint<Env, { orderId:
 }
 ```
 
+- 從 `cloudflare:workers` 匯入進入點。`cloudflare:workflows` 提供 `NonRetryableError`。範例的 `Env` 和 `chargeOrder` 由專案提供。
 - 重播時會重新執行 `step.*` 以外的程式碼，所有外部副作用務必包在 `step.do()` 內並保持冪等。
 
 ---

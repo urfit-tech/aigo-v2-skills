@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { createPythonEngine } from "./engine.mjs";
 
 const APP_ID = "00000000-0000-0000-0000-000000000001";
@@ -9,11 +10,11 @@ const PUBLISHED_TABLES = {
 };
 
 const engine = createPythonEngine({
-  workerScriptPath: "/bundle/src/python-thread.mjs",
-  bootstrapPath: "/bundle/src/python-bootstrap.py",
-  pyodideDir: "/bundle/python/pyodide",
+  workerScriptPath: resolve(import.meta.dirname, "python-thread.mjs"),
+  bootstrapPath: resolve(import.meta.dirname, "python-bootstrap.py"),
+  pyodideDir: resolve(import.meta.dirname, "../python/pyodide"),
   wheelPaths: [],
-  actionsDir: "/bundle/actions",
+  actionsDir: resolve(import.meta.dirname, "../actions"),
 });
 
 async function handlePythonHostCall(env, method, rawPayload) {
@@ -100,10 +101,7 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
-    if (
-      assetResponse.status === 404 &&
-      (request.method === "GET" || request.method === "HEAD")
-    ) {
+    if (assetResponse.status === 404 && (request.method === "GET" || request.method === "HEAD")) {
       return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
     }
     return assetResponse;

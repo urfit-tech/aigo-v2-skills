@@ -19,12 +19,12 @@
 
 ## 從已確認的租戶取得安裝器
 
-沿用主流程的 `api_url`。逐步執行，確認兩次查詢都回 HTTP 200。`/cli/latest` 應回傳 `X.Y.Z` 版號，`/install` 應提供安裝腳本。任一步失敗就停下。
+沿用主流程匯出的 `AIGO_API_URL`。逐步執行，確認兩次查詢都回 HTTP 200。`/cli/latest` 應回傳 `X.Y.Z` 版號，`/install` 應提供安裝腳本。任一步失敗就停下。
 
 ```sh
-curl -qfsS -w '\nHTTP %{http_code}\n' "$api_url/cli/latest"
+curl -qfsS -w '\nHTTP %{http_code}\n' "$AIGO_API_URL/cli/latest"
 installer=$(mktemp)
-curl -qfsS -w 'HTTP %{http_code}\n' "$api_url/install" -o "$installer"
+curl -qfsS -w 'HTTP %{http_code}\n' "$AIGO_API_URL/install" -o "$installer"
 cat "$installer"
 ```
 
@@ -33,14 +33,14 @@ cat "$installer"
 已有舊版或要保留預設路徑時，選一個空目錄並保持 PATH 不變。後續用完整路徑呼叫這支 CLI。
 
 ```sh
-AIGO_INSTALL_DIR="$HOME/.local/opt/aigo-v2/bin" AIGO_NO_MODIFY_PATH=1 sh "$installer" --api-url "$api_url"
+AIGO_INSTALL_DIR="$HOME/.local/opt/aigo-v2/bin" AIGO_NO_MODIFY_PATH=1 sh "$installer" --api-url "$AIGO_API_URL"
 "$HOME/.local/opt/aigo-v2/bin/aigo" skills list --json
 ```
 
 確認預設位置可用時，使用部署提供的預設安裝方式。
 
 ```sh
-sh "$installer" --api-url "$api_url"
+sh "$installer" --api-url "$AIGO_API_URL"
 "$HOME/.local/bin/aigo" skills list --json
 ```
 

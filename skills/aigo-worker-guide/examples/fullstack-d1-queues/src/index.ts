@@ -36,6 +36,15 @@ function bindingErrorResponse(error: unknown): Response {
   );
 }
 
+async function enqueueSummary(env: Env, taskId: string) {
+  try {
+    await env.SUMMARY_QUEUE.send({ taskId });
+    await env.DB.prepare("UPDATE tasks SET summary_pending = 0 WHERE id = ?").bind(taskId).run();
+  } catch {
+    console.warn("Summary dispatch pending scheduled retry", taskId);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -43,8 +52,8 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    const rateKey = request.headers.get("x-aigo-user-id") ?? "anonymous";
-    const { success } = await env.API_LIMITER.limit({ key: rateKey });
+    const caller = request.headers.get("x-aigo-user-id");
+    const { success } = await env.API_LIMITER.limit({ key: caller ?? "anonymous" });
     if (!success) {
       return Response.json({ error: "rate_limited" }, { status: 429 });
     }
@@ -63,12 +72,34 @@ export default {
         if (!title) {
           return Response.json({ error: "title_required" }, { status: 400 });
         }
+        const key = request.headers.get("Idempotency-Key");
+        if (key !== null && (!key.trim() || key.length > 128)) {
+          return Response.json({ error: "invalid_idempotency_key" }, { status: 400 });
+        }
+        const requestKey = key === null ? null : JSON.stringify([caller, key]);
         const taskId = crypto.randomUUID();
         const notes = payload.notes?.trim() ?? "";
-        await env.DB.prepare("INSERT INTO tasks (id, title, notes) VALUES (?, ?, ?)")
-          .bind(taskId, title, notes)
-          .run();
-        await env.SUMMARY_QUEUE.send({ taskId });
+        const inserted = await env.DB.prepare(
+          `INSERT INTO tasks (id, title, notes, request_key, summary_pending)
+           VALUES (?, ?, ?, ?, 1)
+           ON CONFLICT(request_key) DO NOTHING RETURNING id`,
+        )
+          .bind(taskId, title, notes, requestKey)
+          .first();
+
+        if (!inserted) {
+          const existing = await env.DB.prepare(
+            "SELECT id, title, notes FROM tasks WHERE request_key = ?",
+          )
+            .bind(requestKey)
+            .first<{ id: string; title: string; notes: string }>();
+          if (!existing || existing.title !== title || existing.notes !== notes) {
+            return Response.json({ error: "idempotency_conflict" }, { status: 409 });
+          }
+          return Response.json(existing, { status: 201 });
+        }
+
+        await enqueueSummary(env, taskId);
         return Response.json({ id: taskId, title, notes }, { status: 201 });
       }
 
@@ -78,10 +109,21 @@ export default {
     }
   },
 
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    const { results } = await env.DB.prepare(
+      "SELECT id FROM tasks WHERE summary_pending = 1 ORDER BY created_at LIMIT 10",
+    ).all<{ id: string }>();
+    for (const task of results) {
+      await enqueueSummary(env, task.id);
+    }
+  },
+
   async queue(batch: MessageBatch<SummaryJob>, env: Env): Promise<void> {
     for (const message of batch.messages) {
       try {
-        const row = await env.DB.prepare("SELECT title, notes FROM tasks WHERE id = ?")
+        const row = await env.DB.prepare(
+          "SELECT title, notes FROM tasks WHERE id = ? AND summary IS NULL",
+        )
           .bind(message.body.taskId)
           .first<{ title: string; notes: string }>();
 
@@ -94,7 +136,10 @@ export default {
           "default",
           {
             messages: [
-              { role: "system", content: "Summarize the task in one concise Traditional Chinese sentence." },
+              {
+                role: "system",
+                content: "Summarize the task in one concise Traditional Chinese sentence.",
+              },
               { role: "user", content: `${row.title}\n${row.notes}` },
             ],
           },
@@ -102,7 +147,9 @@ export default {
         );
 
         const summary = aiResult.choices?.[0]?.message?.content?.trim() ?? row.title;
-        await env.DB.prepare("UPDATE tasks SET summary = ? WHERE id = ?")
+        await env.DB.prepare(
+          "UPDATE tasks SET summary = ?, summary_pending = 0 WHERE id = ? AND summary IS NULL",
+        )
           .bind(summary, message.body.taskId)
           .run();
         message.ack();

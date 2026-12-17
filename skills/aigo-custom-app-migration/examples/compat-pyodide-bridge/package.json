@@ -1,0 +1,10 @@
+{
+  "name": "compat-pyodide-bridge",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.8"
+  }
+}

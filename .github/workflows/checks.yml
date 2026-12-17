@@ -22,3 +22,15 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun test
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: runner.os == 'Linux'
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Run the Pyodide migration example
+        if: runner.os == 'Linux'
+        working-directory: skills/aigo-custom-app-migration/examples/compat-pyodide-bridge
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node smoke.mjs

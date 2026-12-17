@@ -16,7 +16,7 @@ description: >-
 ## 1. 操作前安全守則（必讀）
 
 1. **確認控制面與專案**
-   - 未指定 `--api-url` 或 `AIGO_API_URL` 時，預設連線 `http://127.0.0.1:8080`。遠端操作前，核對租戶網址、登入身分和 `--project`。只有檢查自管叢集才詢問 `--context`。
+   - 控制面指令預設連線 `http://127.0.0.1:8080`，也可能沿用舊的環境設定。先照第 2 節匯出已確認的網址，核對登入身分和 `--project`。`--api-url` 只影響當次呼叫。只有檢查自管叢集才詢問 `--context`。
 2. **遠端寫入命令會立即套用（無互動式 `[y/N]` 暫停）**：
    - `aigo deploy`（不含 `--dry-run` 與 `--export-blueprint`）、`aigo up`、`aigo git rebuild` / `deploy-build` / `auto-deploy`、`aigo ports open` / `close`、`aigo billing set-cap`、`aigo marketplace install-addon` / `publish` 執行時會向控制面送出 `plan` 並**自動接著提交 `plan_token` 完成 `apply`**。
    - **執行任何遠端寫入命令前，必須先向使用者說明變更對象與影響並取得明確同意**。若需在不套用的前提下預覽遠端控制面 diff、warnings 與風險，請先呼叫 `POST /api/v1/projects/{project}/plan` 或先以 `aigo deploy --project <p> --export-blueprint` 讀取現況。
@@ -33,24 +33,25 @@ description: >-
 
 ## 2. 認證、環境檢查與本機主控台
 
-以下用 `https://console.example.com` 示範，執行前換成已確認的租戶網址。第一次使用或登入失敗時，可依 `aigo-getting-started` 的引導操作。以 `auth whoami` 的 `tenant_id` 和 `roles` 核對租戶和權限，不符就停止。
+下例換成已確認的控制面網址。登入、部署與查日誌沿用同一個 shell，換終端機、代理另開 shell 或換 CI job 時要重新設定。核對 `tenant_id`、`principal_id` 和 `roles`，不符就停止。純本機操作可略過此步，尚未初始化的控制面見第 6.2 節。
 
 ```sh
-aigo --api-url https://console.example.com auth whoami
+export AIGO_API_URL='https://team.example.com'
+aigo auth whoami
 ```
 
-- **尚未登入**時，由本人在終端機登入，再查一次身分。若登入失敗，依[帳號復原指令](./references/command-reference.md#認證與初始化)處理。
+- **尚未登入**時，由本人在設定相同網址的終端機登入，再查一次身分。第一次使用可依 `aigo-getting-started` 的引導操作。若登入失敗，依[帳號復原指令](./references/command-reference.md#認證與初始化)處理。
   ```sh
-  aigo --api-url https://console.example.com login --email dev@example.com
+  aigo login --email dev@example.com
   ```
-- **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo --api-url https://console.example.com doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
+- **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
 - **自管叢集**（`self_hosted`）需要檢查 Kubernetes 時才指定已確認的 context。
   ```sh
-  aigo --api-url https://console.example.com doctor --context prod --output json
+  aigo doctor --context prod --output json
   ```
 - **AAL3 Passkey 升階驗證**：
   ```sh
-  aigo --api-url https://console.example.com auth step-up
+  aigo auth step-up
   ```
 - **啟動內嵌本機 Web Console**：
   ```sh
@@ -199,14 +200,15 @@ aigo marketplace install-addon --project shop --addon postgres-pro --plan starte
    aigo templates list --json
    aigo components list --json
    ```
-2. **單次匯出成檔並保留**（`templates export` 每次執行都會產生新的隨機密碼，切勿重複匯出覆蓋）：
+2. **單次匯出成檔並保留**。在新的私人目錄操作，每次匯出都會產生新的隨機密碼。只保留成功且非空的檔案，匯出失敗就停止並清掉不完整的檔案。沿用舊檔前須確認目標和內容。
    ```sh
+   umask 077
    aigo templates export wordpress --project shop --domain blog.example.com --cluster-issuer letsencrypt --set adminEmail=ops@example.com > wordpress.yaml
    aigo components export cert-manager --format helmchart > cert-manager.yaml
    ```
    - 保留元件匯出檔中的 `Namespace`（含 `aigo.dev/platform: "true"` 與 Pod Security 標籤），切勿手寫 `kubectl create namespace`。
    - 若元件匯出同時含有 Chart 與該 Chart 安裝後才存在的自訂資源（如 `ClusterIssuer`），先拆出基礎物件套用並以 `kubectl wait --for condition=established crd/<name> --context <ctx>` 等待 CRD 就緒，再套用剩餘自訂資源。
-3. **執行 Server-Side Diff 並等待使用者同意**（Catalog 範本固定用 `--field-manager aigo-catalog`，基礎設施元件固定用 `--field-manager aigo`）：
+3. **逐檔執行 Server-Side Diff**。結束碼 0 表示沒有變更，1 才需遮蔽機密並交由使用者審閱。其他結束碼代表比對失敗，立即停止。目標或檔案有變動時重新比對並取得同意。
    ```sh
    kubectl diff --server-side --field-manager aigo-catalog --context prod -f wordpress.yaml
    kubectl diff --server-side --field-manager aigo --context prod -f cert-manager.yaml
@@ -226,13 +228,22 @@ aigo install --distribution k3s --domain example.com --acme-email ops@example.co
 # 2. 使用者確認後輸出安裝包至目錄（切勿未經明確同意傳入 --rotate-secrets）
 aigo install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --output-dir ./aigo-install
 
-# 3. 安裝完成且 doctor 通過後，初始化第一個租戶與管理員
+# 3. 完成安裝後，分別填入新控制面的網址及對應的 Kubernetes context
+export AIGO_API_URL='https://team.example.com'
+aigo doctor --context prod --output text
+curl -qfsS "$AIGO_API_URL/api/v1/system/mode"
+```
+
+確認回應的 `mode` 為 `self_hosted` 且 `needs_bootstrap` 為 `true`，缺值或不符就停止。取得同意後，由本人在設定相同網址的終端機建立首位管理員，並核對租戶和身分。
+
+```sh
 aigo bootstrap --email admin@example.com --tenant-name acme --save
+aigo auth whoami
 ```
 
 ---
 
 ## 7. 進階參考與自動化腳本範本
 
-- **若要撰寫非互動式 CI Worker 型別檢核、離線打包檢查、部署與日誌驗收腳本**：讀取 [`./examples/ci-worker-deploy.sh`](./examples/ci-worker-deploy.sh)。
-- **若要執行 Catalog v3 範本單次匯出、`kubectl diff/apply --server-side --field-manager aigo-catalog` 與人工確認流程**：讀取 [`./examples/catalog-template-rollout.sh`](./examples/catalog-template-rollout.sh)。
+- [CI Worker 部署](./examples/ci-worker-deploy.sh) 會在身分、型別與打包檢查通過後直接部署並查日誌。只在已核准的部署 job 執行，為該 job 指定 `AIGO_API_URL`、`AIGO_PROJECT` 和對應的 `AIGO_TOKEN`。內部服務設定 `AIGO_ACCESS_GATED=true`。
+- [自管叢集 Catalog 部署](./examples/catalog-template-rollout.sh) 需要 `AIGO_API_URL` 和 `KUBE_CONTEXT`。先確認兩者指向同一環境。重新執行時，核對已匯出檔案的專案、網域及內容後才設 `REUSE_EXPORT=true`。改用新參數時另指定空的 `OUT_FILE` 路徑。

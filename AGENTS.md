@@ -13,9 +13,15 @@ bun test
 bun scripts/check-cli.ts ../aigo-rs/target/debug/aigo
 ```
 
-`bun test` 檢查外掛版本、技能中繼資料、連結與範例。CI 在 Linux 和 Windows 執行這組檢查。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
+`bun test` 檢查外掛版本、技能中繼資料、連結、Blueprint、Worker 和 D1 佇列行為。CI 在 Linux 和 Windows 執行，Bash 部署腳本只在 Unix 上用模擬的 `aigo` 和 `kubectl` 測試。Linux CI 另在 Node.js 22 [建置並執行 Pyodide 範例](./skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md)。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
 
 第二個指令接受 v2 執行檔路徑，省略時使用 PATH 中的 `aigo`。它比對兩份內嵌文件，並透過 `aigo help` 核對指令名稱及 shell 範例的旗標。它不執行範例，也不驗證參數組合或遠端行為。
+
+改動 Worker API 或範例時，指定本機 v2 CLI 並備妥 Node.js 22.16 以上。以下測試在暫存目錄執行 `aigo dev`，透過回送位址驗證 Workflow 載入與房間資料複製。未提供 `AIGO_V2_CLI` 時略過這兩項。
+
+```sh
+AIGO_V2_CLI=../aigo-rs/target/debug/aigo bun test
+```
 
 ## CLI 內嵌文件
 

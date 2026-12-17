@@ -4,10 +4,10 @@
 
 ## 已有 v2 密碼
 
-沿用確認過的 `api_url`，將範例信箱換成本人的信箱。若本人使用另一個終端機，先在該處設定相同的租戶網址。
+沿用主流程匯出的 `AIGO_API_URL`，將範例信箱換成本人的信箱。若本人使用另一個終端機，先在該處重新匯出相同的租戶網址。
 
 ```sh
-aigo --api-url "$api_url" login --email dev@example.com
+aigo login --email dev@example.com
 ```
 
 由本人在提示時輸入密碼。登入預設會保存該網址的登入狀態。若出現 `Invalid email or password`，先停止嘗試，核對租戶、信箱和登入方式。舊版能登入不代表 v2 已有密碼。
@@ -26,8 +26,8 @@ aigo --api-url "$api_url" login --email dev@example.com
 若部署與 CLI 支援信箱復原，也可由本人改用以下兩步。先申請一次，收到驗證碼後再執行第二行，依提示輸入驗證碼和新密碼。
 
 ```sh
-aigo --api-url "$api_url" auth forgot-password --email dev@example.com
-aigo --api-url "$api_url" auth reset-password
+aigo auth forgot-password --email dev@example.com
+aigo auth reset-password
 ```
 
-設定完成後重新登入。再用 `aigo --api-url "$api_url" auth whoami` 核對身分和租戶。未確認前不要部署。
+設定完成後重新登入。再用 `aigo auth whoami` 核對身分和租戶。未確認前不要部署。

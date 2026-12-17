@@ -9,15 +9,21 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
 
 ## Before anything
 
-1. Confirm the control plane URL and target project. Use the confirmed origin in `AIGO_API_URL` or pass `--api-url` on every command. If the deployment type is unclear, check its public `/api/v1/system/mode` endpoint. Stop if the response does not identify a supported mode.
-2. Verify that the CLI lists both `aigo` and `aigo-install`, then check the signed-in tenant and roles.
+1. Confirm the control plane origin and project. Replace the example URL and export it for the whole operation, including login, deployment and logs. Repeat in every new shell or CI job. A single `--api-url` flag only affects that invocation.
+
+   ```sh
+   export AIGO_API_URL='https://team.example.com'
+   ```
+
+   If the deployment type is unclear, check `$AIGO_API_URL/api/v1/system/mode`. Stop if the response does not identify a supported mode.
+2. Verify that the CLI lists both `aigo` and `aigo-install`, then check the signed-in tenant, identity and roles.
 
    ```sh
    aigo skills list --json
    aigo auth whoami
    ```
 
-   If the CLI is missing or incompatible, stop and confirm the v2 executable path. If sign-in is required, have the person run the following in their own terminal, then repeat `aigo auth whoami`. Never collect passwords or reset codes. Stop if `tenant_id` differs from the intended tenant.
+   If the CLI is missing or incompatible, stop and confirm the v2 executable path. If sign-in is required, have the person set the same URL in their terminal and run the command below. Repeat `aigo auth whoami` and stop if `tenant_id`, `principal_id` or `roles` differ from expectations. Never collect passwords or reset codes.
 
    ```sh
    aigo login --email dev@example.com --save
@@ -66,7 +72,7 @@ For self-hosted Kubernetes inspection, pass the confirmed `--context` to each re
 
 Control plane writes follow `Read Live -> Pure Plan -> Dry-Run -> Guarded Apply`. API mutations (`POST /api/v1/projects/{project}/plan` followed by `POST /api/v1/projects/{project}/apply` with the returned `plan_token`) compute exact diffs, warnings, and risk before applying. Always show planned changes, warnings, and risk to the person and wait for a clear yes before deploying.
 
-Common deployment commands:
+Use `aigo dev -c wrangler.toml` for local development. To inspect a project's current state, run `aigo deploy --project shop --export-blueprint`. The deployment commands below apply changes immediately. Choose only the approved command.
 
 - Pack a local directory and deploy it as a Container Service:
 
@@ -80,8 +86,7 @@ Common deployment commands:
   aigo deploy --project shop --service api --image ghcr.io/org/api:1.2.0 --port 8080 --replicas 2 --route-host api.example.com
   aigo deploy --project shop --compose docker-compose.yaml
   aigo deploy --project shop --blueprint aigo.toml
-  aigo deploy --project shop --export-blueprint
-  aigo dev --manifest wrangler.toml
+  aigo deploy --project shop -c wrangler.toml
   ```
 
 After deployment, check `aigo logs` and use the diagnostics appropriate to the deployment mode.
@@ -98,7 +103,10 @@ Every raw Kubernetes write goes through one exported file, a server-side diff th
 
    Ask the person for every required input (`--domain` when `needsDomain` is true, `--cluster-issuer` when `needsClusterIssuer` is true, and `--set name=value` for each required non-generated entry in `inputs`). `aigo templates export` validates required inputs up front and fails if a required domain or input is missing. Export once with all required flags and keep that single file because each export generates fresh random passwords:
 
+   Use a new private directory. Keep only successful, nonempty exports. Stop on any failure and discard partial output. Reuse a previous export only after confirming its target and contents.
+
    ```sh
+   umask 077
    aigo templates export wordpress --project shop --domain blog.example.com --cluster-issuer letsencrypt --set adminEmail=ops@example.com > wordpress.yaml
    ```
 
@@ -114,14 +122,14 @@ Every raw Kubernetes write goes through one exported file, a server-side diff th
 
    A component export can include custom resources whose CRDs are installed by that component's own chart (such as cert-manager `ClusterIssuer`). Until the chart is installed, `kubectl diff` and `kubectl apply` fail on those objects with "no matches for kind". Split such a file in two: run steps 3 to 5 on the cluster-known objects (`Namespace`, `HelmChart` or release, `Secret`) first, wait with `kubectl wait --for condition=established crd/<name> --context prod`, and then run steps 3 to 5 on the remaining custom resources.
 
-3. Show the person the full diff and wait for a clear yes. Use `--field-manager aigo-catalog` for exported Catalog v3 templates (`wordpress.yaml`) and `--field-manager aigo` for exported infrastructure components (`cert-manager.yaml`):
+3. Diff one file at a time using the confirmed context and matching field manager. Exit 0 means no changes. On exit 1, review the diff with the person without disclosing secrets and wait for a clear yes. Any other status is an error. Stop without applying.
 
    ```sh
    kubectl diff --server-side --field-manager aigo-catalog --context prod -f wordpress.yaml
    kubectl diff --server-side --field-manager aigo --context prod -f cert-manager.yaml
    ```
 
-4. Apply that exact file with the matching field manager:
+4. Apply only the approved file with the same context and field manager. Repeat the diff and approval if the file or target changed.
 
    ```sh
    kubectl apply --server-side --field-manager aigo-catalog --context prod -f wordpress.yaml

@@ -6,13 +6,12 @@ id = "main-db"
 engine = "postgres"
 version = "17"
 storage_gb = 20
-backup_schedule_cron = "0 3 * * *"
 replicas = 1
 
 [[databases]]
 id = "job-cache"
 engine = "valkey"
-version = "8"
+version = "8.0"
 storage_gb = 10
 replicas = 1
 
@@ -20,7 +19,7 @@ replicas = 1
 id = "transcoder"
 image = "ghcr.io/acme/media-transcoder:1.4.0"
 port = 8080
-replicas = 2
+replicas = 1
 secret_refs = ["DATABASE_URL", "S3_MEDIA_SECRET"]
 depends_on = ["main-db", "job-cache"]
 command = ["/usr/local/bin/transcoder"]

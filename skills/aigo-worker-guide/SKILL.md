@@ -7,7 +7,7 @@ description: >-
 
 # `aigo-rs` Worker 功能清單與使用指南
 
-`aigo-rs` 提供相容 Cloudflare Workers 與 `wrangler.toml` / `wrangler.jsonc` 的開發體驗，底層在常駐的 **Node.js 22.16+（建議 22.19+ 或 24 LTS）+ WebAssembly** 容器（OpenOrange `f57c807` 相容層）執行，並由平台內建的 Rust 資料面（`aigo-gateway` + `aigo-worker-host`）直接提供所有有狀態 Bindings。
+`aigo-rs` 提供相容 Cloudflare Workers 與 `wrangler.toml` / `wrangler.jsonc` 的開發體驗，底層在常駐的 **Node.js 22.16+（建議 22.19+ 或 24 LTS）+ WebAssembly** 容器執行，並由平台內建的 Rust 資料面（`aigo-gateway` + `aigo-worker-host`）直接提供所有有狀態 Bindings。
 
 ## 1. 執行模型與核心約束
 
@@ -39,8 +39,8 @@ description: >-
 | **KV** | `[[kv_namespaces]]` | 支援 `get`（文字/JSON/ArrayBuffer/Stream 及批次陣列讀取）、`put`（`expiration` / `expirationTtl` / `metadata`）、`delete`、`list`（`prefix` / `limit` / `cursor`）。單筆 key + metadata + value 合計 **< 128 MiB**。 |
 | **D1 (SQLite)** | `[[d1_databases]]` | SQLite + S3 WAL；支援 `prepare().bind().first()/all()/raw()/run()`、`batch()`、`exec()`。單次 RPC JSON 請求 **≤ 128 MiB**；搭配 `aigo d1 execute` 與 `aigo d1 migrations list/apply`。 |
 | **Managed PostgreSQL** | `[[databases]]` | `aigo-rs` 原生擴充，直接綁定同專案的受管 PostgreSQL：`await env.DB.query("SELECT * FROM users WHERE id = $1", [id])`，回傳資料列物件陣列。 |
-| **R2 物件儲存** | `[[r2_buckets]]` | 支援 `get`、`head`、`put`、`delete`、`list`、`createMultipartUpload`、範圍讀取與 `onlyIf` 跨 runner 原子條件寫入。原生自動 8 MiB 分塊，單次上傳或單一分段上限 **5 GiB - 5 MiB**；亦可透過 `ORANGE_R2_<BUCKET>_S3_*` 改接外部 S3。 |
-| **Durable Objects** | `[durable_objects]` + `[[migrations]]` | 繼承 `cloudflare:workers` 的 `DurableObject`。單一持有者 10 秒租約；提供按需分頁載入的 SQLite (`ctx.storage.sql`)、KV、transaction、`setAlarm()`/`alarm()`、RPC 方法、`ctx.facets` 子物件、`ctx.acceptWebSocket()` 跨副本休眠喚醒（單物件連線資料上限 512 KiB、單頁/快照 RPC 上限 2 MiB），以及 `env.NS.orange.fork()` 整個物件複製。 |
+| **R2 物件儲存** | `[[r2_buckets]]` | 支援 `get`、`head`、`put`、`delete`、`list`、`createMultipartUpload`、範圍讀取與 `onlyIf` 跨 runner 原子條件寫入。原生自動 8 MiB 分塊，單次上傳或單一分段上限 **5 GiB - 5 MiB**；亦可透過 `AIGO_R2_<BUCKET>_S3_*` 改接外部 S3。 |
+| **Durable Objects** | `[durable_objects]` + `[[migrations]]` | 繼承 `cloudflare:workers` 的 `DurableObject`。單一持有者 10 秒租約；提供按需分頁載入的 SQLite (`ctx.storage.sql`)、KV、transaction、`setAlarm()`/`alarm()`、RPC 方法、`ctx.facets` 子物件、`ctx.acceptWebSocket()` 跨副本休眠喚醒（單物件連線資料上限 512 KiB、單頁/快照 RPC 上限 2 MiB），以及 `env.NS.aigo.fork()` 整個物件複製。 |
 
 ### C. 非同步背景任務、排程、快取與多 Worker 協作
 
@@ -48,8 +48,8 @@ description: >-
 | --- | --- | --- |
 | **Queues** | `[queues]` (`producers` / `consumers`) + `queue(batch, env, ctx)` | 支援批次傳送（單次合計 ≤ 32 MiB）、延遲投遞、`ack()`、`retry()`、`dead_letter_queue`、可超過 100 的 `max_retries` / `max_batch_size`（受 48 MiB 批次預算限制）與小數秒 `max_batch_timeout`。 |
 | **Workflows** | `[[workflows]]` + `WorkflowEntrypoint` | 持久化多步驟工作流（`step.do`、`step.sleep`、`step.waitForEvent`），支援建立、暫停、繼續、終止、`restart({ from })` 與 1 MiB 自動分塊大狀態快照。外部副作用請放在可重試且冪等的 `step.do` 內。 |
-| **Cron Triggers** | `[triggers] crons = [...]` + `scheduled(ctrl, env, ctx)` | UTC 時間執行；支援月份、星期名、`LW` 與第幾個星期。**數字星期預設依 Cloudflare `1=SUN..7=SAT`**；欲用標準 UNIX `0/7=SUN, 1=MON..6=SAT` 請加 `compatibility_flags = ["aigo_standard_cron"]`。設 `ORANGE_CRONS=off` 可停用自動派送。 |
-| **Rate Limiting & Cache** | `[[ratelimits]]` / `caches.default` | Rate Limit 支援 10 秒或 60 秒週期，同 Worker 同 namespace 共用 D1 計數。全域 `caches` 預設跨副本與重啟共用內部 D1（支援 `request.cf.cacheKey`，設 `ORANGE_CACHE=off` 關閉）。 |
+| **Cron Triggers** | `[triggers] crons = [...]` + `scheduled(ctrl, env, ctx)` | UTC 時間執行；支援月份、星期名、`LW` 與第幾個星期。**數字星期預設依 Cloudflare `1=SUN..7=SAT`**；欲用標準 UNIX `0/7=SUN, 1=MON..6=SAT` 請加 `compatibility_flags = ["aigo_standard_cron"]`。設 `AIGO_CRONS=off` 可停用自動派送。 |
+| **Rate Limiting & Cache** | `[[ratelimits]]` / `caches.default` | Rate Limit 支援 10 秒或 60 秒週期，同 Worker 同 namespace 共用 D1 計數。全域 `caches` 預設跨副本與重啟共用內部 D1（支援 `request.cf.cacheKey`，設 `AIGO_CACHE=off` 關閉）。 |
 | **Service Bindings & RPC** | `[[services]]` | 同組 Worker 走 Node IPC + Cap'n Web（支援 `fetch`、`scheduled`、`queue`、具名 `WorkerEntrypoint` RPC stub、雙向串流）；遠端 Worker 走平台簽章授權與 `ctx.props`。 |
 | **多 Worker 群組** | CLI 重複 `-c a/wrangler.toml -c b/wrangler.jsonc` | 同一部署執行多個互信 Worker（各用獨立 Node 程序），依各設定檔 `route`/`routes` 分派公開請求，未命中交給第一個 Worker。注意多 Worker `deploy` 不支援 `--env` 或 `--no-bundle`。 |
 | **Tail Consumers** | `[[tail_consumers]]` + `tail(events, env, ctx)` | 收集 `fetch`、RPC、`scheduled`、`queue` 的日誌、例外與結果，先寫入內部 D1 再可靠重試投遞（預設保留 7 天，敏感標頭自動遮罩）。 |
@@ -58,10 +58,10 @@ description: >-
 
 | 功能 | `wrangler.toml` 區塊 | 設定與行為 |
 | --- | --- | --- |
-| **Workers AI** | `[ai] binding = "AI"` | `env.AI.run(model, inputs, { shape })` 支援文字、SSE 串流、tool calling、JSON Schema 與 embeddings。部署預設走平台 AI Gateway；本機設 `OPENROUTER_API_KEY` 或 `ORANGE_AI_BASE_URL` + `ORANGE_AI_API_KEY`（及選用 `ORANGE_AI_MODELS`）。 |
+| **Workers AI** | `[ai] binding = "AI"` | `env.AI.run(model, inputs, { shape })` 支援文字、SSE 串流、tool calling、JSON Schema 與 embeddings。部署預設走平台 AI Gateway；本機設 `OPENROUTER_API_KEY` 或 `AIGO_AI_BASE_URL` + `AIGO_AI_API_KEY`（及選用 `AIGO_AI_MODELS`）。 |
 | **Hyperdrive** | `[[hyperdrive]]` | 直連外部 PostgreSQL 或 MySQL（`env.HD.connectionString` / `connect()`）。部署以 Secret 提供 `AIGO_HYPERDRIVE_<BINDING>`；本機可用 `localConnectionString` 或 `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>`。 |
 | **Email** | `[[send_email]]` | 寄信、轉寄與回覆使用專案的 `RESEND_API_KEY`。收信入口為 `POST /cdn-cgi/handler/email`，部署時以 `AIGO_EMAIL_INBOUND_SECRET` 驗證 Bearer 或 Basic。 |
-| **Browser Rendering** | `[browser] binding = "BROWSER"` | 將 `ORANGE_BROWSER_CDP_URL` 指向受信任的 Chromium CDP 端點，搭配 `@cloudflare/puppeteer` 操作頁面。 |
+| **Browser Rendering** | `[browser] binding = "BROWSER"` | 將 `AIGO_BROWSER_CDP_URL` 指向受信任的 Chromium CDP 端點，搭配 `@cloudflare/puppeteer` 操作頁面。 |
 | **Sandbox & Worker Loader** | `[[containers]]` / `[[worker_loaders]]` | 支援 `@cloudflare/sandbox`、`ctx.container` 與動態載入 isolate，由本機 Docker（`AIGO_ISOLATE_IMAGE`）或獨立主機 `scripts/worker-isolate-provider.mjs`（支援 `docker`、`agentos`、`e2b`、`daytona`、`freestyle`）執行。 |
 | **Secrets Store & Version** | `[[secrets_store_secrets]]` / `[version_metadata]` | Secrets Store 依 binding 名稱讀取環境變數；Version Metadata 提供 `id`、`tag`、`timestamp`。 |
 
@@ -129,21 +129,26 @@ aigo dev --json --listen 127.0.0.1:0
 
 ### 步驟 4：部署至 `aigo-rs` 專案（或匯出獨立 Docker 目錄）
 
-先確認控制面網址、`--project`、`--route-host`、是否啟用 `--access-gated`，以及 `--secret` 引用的鍵名已存在於目標專案。向使用者說明打包檢查結果與部署影響，取得明確同意後才執行正式部署。
+只需要離線匯出時，執行 `aigo deploy --dry-run --outdir ./out` 即可。輸出不含 binding host，無須登入。
+
+正式部署前換成已確認的控制面網址。部署與查日誌沿用同一個 shell，換 shell 時重新執行以下兩行。
 
 ```sh
-# 正式部署（會依序執行 build.command -> 打包上傳 S3 Bundle -> plan -> apply）
-aigo deploy --project shop -c wrangler.toml --route-host shop.example.com --secret STRIPE_KEY
+export AIGO_API_URL='https://team.example.com'
+aigo auth whoami
+```
 
-# 離線匯出可獨立建置的 Docker 目錄（不連線控制面、不含 binding host）
-aigo deploy --dry-run --outdir ./out
+核對 `tenant_id`、`principal_id`、`roles` 和 `--project`，不符就停止。確認公開網域、是否啟用 `--access-gated` 和專案已存在的 Secret 鍵名。說明打包結果與部署影響，取得明確同意後才執行。
+
+```sh
+aigo deploy --project shop -c wrangler.toml --route-host shop.example.com --secret STRIPE_KEY
 ```
 
 ---
 
 ## 5. 進階參考與可執行範本
 
-- **若要建立全端 SPA + D1 SQLite Migrations + Queue 非同步重試／死信佇列 + Workers AI + Rate Limit 專案**：讀取 [`./examples/fullstack-d1-queues/wrangler.toml`](./examples/fullstack-d1-queues/wrangler.toml)、[`./examples/fullstack-d1-queues/migrations/0001_init.sql`](./examples/fullstack-d1-queues/migrations/0001_init.sql) 與 [`./examples/fullstack-d1-queues/src/index.ts`](./examples/fullstack-d1-queues/src/index.ts)。
-- **若要建立有狀態即時協作／房間服務（SQLite Durable Object + 直接 RPC + `ctx.acceptWebSocket` 休眠連線 + Alarm + `orange.fork`）**：讀取 [`./examples/durable-object-realtime/wrangler.toml`](./examples/durable-object-realtime/wrangler.toml) 與 [`./examples/durable-object-realtime/src/index.ts`](./examples/durable-object-realtime/src/index.ts)。
+- **D1 與 Queue 非同步摘要**。使用 [Worker](./examples/fullstack-d1-queues/src/index.ts) 和 [排程設定](./examples/fullstack-d1-queues/wrangler.toml) 前，先套用 [初始資料表](./examples/fullstack-d1-queues/migrations/0001_init.sql) 與 [待送欄位](./examples/fullstack-d1-queues/migrations/0002_summary_outbox.sql)。`POST /api/tasks` 寫入 D1 後回傳 201，佇列暫時無法收件時每五分鐘補送最多十筆。用戶端重試同一筆請求要沿用同一個 `Idempotency-Key`（1 至 128 個字元，建議 UUID）。同一使用者以相同鍵提交不同內容會收到 409。匿名請求共用鍵的作用域。
+- **若要建立有狀態即時協作／房間服務（SQLite Durable Object + 直接 RPC + `ctx.acceptWebSocket` 休眠連線 + Alarm + `aigo.fork`）**：讀取 [`./examples/durable-object-realtime/wrangler.toml`](./examples/durable-object-realtime/wrangler.toml) 與 [`./examples/durable-object-realtime/src/index.ts`](./examples/durable-object-realtime/src/index.ts)。
 - **需要查詢各別 Binding 的 `wrangler.toml` 宣告、API 簽章、配額與 `error.status` / `error.problem` 錯誤處理時**：讀取 [`./references/bindings-reference.md`](./references/bindings-reference.md)。
 - **需要查詢環境變數載入優先序、`[[rules]]` 模組規則、`/bundle` 與 `/tmp`、多 Worker 路由優先序或 `aigo migrate` 資料搬移時**：讀取 [`./references/runtime-and-wrangler.md`](./references/runtime-and-wrangler.md)。

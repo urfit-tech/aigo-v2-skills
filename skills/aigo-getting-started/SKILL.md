@@ -12,13 +12,18 @@ description: >-
 
 ## 確認租戶
 
-使用者提供主控台的來源網址即可，例如 `https://team.example.com`。保留協定、主機與必要的連接埠，移除路徑、查詢參數和片段。不要索取邀請或重設連結。若已確認網址和部署模式，可直接核對 CLI。
+使用者提供主控台的來源網址即可，例如 `https://team.example.com`。保留協定、主機與必要的連接埠，移除路徑、查詢參數和片段。不要索取邀請或重設連結。
 
-不確定模式時，先核對網址，再做免登入的唯讀查詢。以下範例在同一個 shell 執行。Windows 先在 PowerShell 用 `wsl --status` 確認 WSL 可用，再進入 Linux 終端機。將範例網址換成確認過的值。
+在實際工作的 shell 匯出已確認的網址，取代下方範例值。Windows 先在 PowerShell 用 `wsl --status` 確認 WSL 可用，再進入 Linux 終端機。
 
 ```sh
-api_url='https://team.example.com'
-curl -qsS -w '\nHTTP %{http_code}\n' "$api_url/api/v1/system/mode"
+export AIGO_API_URL='https://team.example.com'
+```
+
+安裝、登入、部署與查日誌都沿用這個環境。換終端機、代理另開 shell 或切換租戶時，重新匯出並核對身分。已知部署模式時可直接核對 CLI。否則先做免登入的唯讀查詢。
+
+```sh
+curl -qsS -w '\nHTTP %{http_code}\n' "$AIGO_API_URL/api/v1/system/mode"
 ```
 
 | 查詢結果 | 下一步 |
@@ -42,10 +47,10 @@ aigo skills list --json
 
 ## 核對登入身分
 
-先沿用既有登入。若跳過模式查詢，先將 `api_url` 設為已確認的來源網址。
+先在設定了 `AIGO_API_URL` 的 shell 查詢既有登入。
 
 ```sh
-aigo --api-url "$api_url" auth whoami
+aigo auth whoami
 ```
 
 - 成功時，核對 `tenant_id`、`principal_id` 和 `roles`。租戶或身分不符就停止，請使用者確認，勿依主機名稱猜測。

@@ -1,5 +1,13 @@
 # 變更紀錄
 
+## 0.4.2
+
+- 七個技能在操作控制面前統一匯出 `AIGO_API_URL`。登入、部署和查日誌沿用已核對的目標。
+- Catalog 部署腳本只保留成功的匯出，重用舊檔需指定 `REUSE_EXPORT=true`。比對失敗或沒有變更時停止，只有確認過的差異會套用。
+- 修正混合專案 Blueprint 的 Valkey 版本、備份排程與磁碟副本設定。更新 Durable Object 複製、Workflow 匯入和 Worker 環境變數。
+- D1 範例新增 `0002_summary_outbox.sql`，升級前先套用。佇列失敗時由排程補送，重試建立任務可沿用 `Idempotency-Key`。
+- Pyodide 範例附上可重現的建置流程，能在本機和匯出的 Worker 執行原有 Python Action。
+
 ## 0.4.1
 
 - 第一次連線先確認租戶與 CLI。補上 Windows 使用 WSL、兩代 CLI 分開安裝及登入失敗時的處理方式。

@@ -7,13 +7,17 @@ base_dir = "."
 
 [[rules]]
 type = "ESModule"
-globs = ["src/**/*.mjs"]
+globs = ["src/**/*.mjs", "python/pyodide/*.mjs"]
 fallthrough = true
 
 [[rules]]
 type = "Text"
-globs = ["**/*.py"]
+globs = ["src/python-bootstrap.py", "actions/**/*.py", "python/pyodide/pyodide-lock.json"]
 fallthrough = true
+
+[[rules]]
+type = "Data"
+globs = ["python/pyodide/pyodide.asm.wasm", "python/pyodide/python_stdlib.zip"]
 
 [assets]
 directory = "./public"

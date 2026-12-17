@@ -102,4 +102,4 @@ aigo deploy --project edge -c gateway/wrangler.toml -c auth/wrangler.jsonc -c jo
 當 Worker 使用 `@cloudflare/sandbox`、`ctx.container`（`[[containers]]`）或動態 `[[worker_loaders]]` 時：
 
 - **本機開發**：設定 `AIGO_ISOLATE_IMAGE=<本地受信任 Node 22 映像>`，由本機受限 Docker 執行（`/workspace` 於正常關機時壓縮保存至 `.aigo/sandboxes/`，最多 8 個並行實例）。
-- **獨立執行主機**：在隔離主機啟動 `node scripts/worker-isolate-provider.mjs`（透過 `ORANGE_SANDBOX_PROVIDER` 選擇 `docker`、`agentos`、`e2b`、`daytona` 或 `freestyle`，並設定 `AIGO_ISOLATE_TOKENS` JSON 陣列）；Worker 端僅透過 Project Secret 掛載 `AIGO_ISOLATE_URL` 與 `AIGO_ISOLATE_TOKEN_<WORKER_NAME>`（或 `AIGO_ISOLATE_TOKEN`），絕不將供應商 API Key 或 Docker socket 放進 Worker 容器。
+- **獨立執行主機**：在隔離主機啟動 `node scripts/worker-isolate-provider.mjs`（透過 `AIGO_SANDBOX_PROVIDER` 選擇 `docker`、`agentos`、`e2b`、`daytona` 或 `freestyle`，並設定 `AIGO_ISOLATE_TOKENS` JSON 陣列）；Worker 端僅透過 Project Secret 掛載 `AIGO_ISOLATE_URL` 與 `AIGO_ISOLATE_TOKEN_<WORKER_NAME>`（或 `AIGO_ISOLATE_TOKEN`），絕不將供應商 API Key 或 Docker socket 放進 Worker 容器。

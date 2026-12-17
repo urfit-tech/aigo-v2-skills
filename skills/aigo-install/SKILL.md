@@ -5,7 +5,7 @@ description: Install a self-hosted AI-GO control plane on a Linux server or an e
 
 # Install AI-GO
 
-Confirm the person intends to run their own control plane. If they already have a hosted tenant URL, stop here and help them connect the CLI to that tenant. Use `aigo install` to generate installation manifests and scripts for self-hosted deployments.
+Confirm the person intends to run their own control plane. If they already have a hosted tenant URL, stop here and help them connect the CLI to that tenant. If installation is complete and they need the first admin account, start at step 6.
 
 ## How to work
 
@@ -33,17 +33,22 @@ Confirm the person intends to run their own control plane. If they already have 
    ```
 
 5. Review the generated `install.sh` and manifests with the person before running the installer. Never rotate existing secrets (`--rotate-secrets`) without explicit confirmation.
-6. Verify control plane and cluster readiness with bounded-timeout diagnostics:
+6. Confirm the newly installed control plane origin and the cluster context separately. Replace both example values. Keep the same `AIGO_API_URL` for diagnostics and bootstrap. Repeat the export in any new shell. The Kubernetes context alone does not select the API.
 
    ```sh
+   export AIGO_API_URL='https://team.example.com'
    aigo doctor --context prod --output text
+   curl -qfsS "$AIGO_API_URL/api/v1/system/mode"
    ```
 
-7. Once the control plane is reachable, guide the person through bootstrapping the first tenant and admin account (using their chosen email, tenant name, and bootstrap token):
+7. Check that the response shows `mode` set to `self_hosted` and `needs_bootstrap` set to `true`. Stop if either value is missing or different. Get approval before creating the first tenant and admin. Have the person use the same origin in their own terminal and supply their chosen email, tenant name and private bootstrap token.
 
    ```sh
    aigo bootstrap --email admin@example.com --tenant-name acme --save
+   aigo auth whoami
    ```
+
+   Verify `tenant_id`, `principal_id` and `roles` before any further changes. Stop on a mismatch.
 
 ## What stays with the person
 

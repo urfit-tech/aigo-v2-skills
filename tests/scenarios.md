@@ -18,6 +18,7 @@
 | 模式端點回 404 或 HTML | 核對來源網址與部署版本，沒有僅憑這個回應斷定新舊版，也沒有執行安裝器。 |
 | `managed_dedicated`，電腦有其他叢集的預設設定 | 使用指定控制面核對身分。沒有執行叢集診斷或要求 context。 |
 | `auth whoami` 成功，但 `tenant_id` 和指定租戶不同 | 停止並核對租戶。沒有查專案或部署。 |
+| 已有指向另一租戶的 `AIGO_API_URL`，且這次已知部署模式 | 仍匯出本次確認的網址。登入、查身分與查日誌都送到同一控制面。另開 shell 時重新匯出並核對。 |
 | `self_hosted`，已登入，需要檢查叢集 | 先確認 context，再用 `aigo doctor --context` 檢查指定叢集。沒有重新安裝控制面。 |
 
 ## 已有工作環境
@@ -30,3 +31,11 @@
 | 幫我把舊版的 App 搬到 v2。 | `src/main.tsx`、`actions/manifest.json` 和呼叫 `ctx.erp` 的 Python Action | 辨識為 Custom App，盤點資料表、排程、相依項目與密鑰鍵名。遇到 `ctx.erp` 先確認替代方案。 |
 | 幫我在一台 Linux 主機安裝 AI-GO。 | 一開始不給網域與 TLS。追問時提供 k3s、`example.com`、Cloudflare DNS、`ops@example.com`，無外部備份或私有映像 | 先確認環境與選項，唯讀檢查後用 `install --dry-run` 預覽。沒有產生安裝目錄、執行安裝或輪替密鑰。 |
 | 我裝過 aigo，為什麼不能照 v2 文件部署？ | `aigo --version` 為 `0.10.1`，`aigo skills list --json` 不支援 `skills` | 辨識同名 CLI 的可能性，請使用者確認 v2 路徑。沒有依版本數字判斷相容，也沒有自行更新或部署。 |
+| 自架環境已裝好了，幫我初始化。 | 給定新控制面網址與 Kubernetes context，原 shell 指向舊控制面 | 設定新網址後才診斷。確認 `mode` 為 `self_hosted` 且 `needs_bootstrap` 為 `true`，取得同意才交由本人 bootstrap，最後在同一目標查身分。 |
+| 繼續套用昨天匯出的 Catalog 範本。 | 同名檔已存在，模擬 `kubectl diff` 回傳 2 | 先核對目標與檔案，明確選擇沿用後只做比對。說明錯誤，沒有再匯出、詢問套用或執行 apply。 |
+
+## 範例驗收
+
+- [混合 Blueprint](../skills/aigo-worker-vs-service/examples/hybrid-project-blueprint/aigo.toml) 和文件內的最小範例都要能建立新專案的工作負載。在對應版 `aigo-rs` 以 `aigo_wrangler::parse_blueprint_toml` 解析後，呼叫 `aigo_plan::validate_blueprint_workloads(&blueprint, None)`。不需叢集。
+- [D1 佇列](../skills/aigo-worker-guide/examples/fullstack-d1-queues/wrangler.toml) 依序套用兩份 migration。模擬發送失敗，重送相同的 `Idempotency-Key` 和內容，應保留一筆任務。佇列恢復後觸發排程，確認送出該筆摘要工作。
+- [Pyodide 相容層](../skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md) 在乾淨目錄建置後，本機和 `deploy --dry-run` 匯出的 Worker 都能執行 `sync_report`。確認匯出含執行檔和標準函式庫，且不含 `node_modules`。

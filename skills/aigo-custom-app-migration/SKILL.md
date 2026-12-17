@@ -144,12 +144,13 @@ description: >-
 
 - **Secrets**：切勿將密鑰放入 `wrangler.toml` 的 `[vars]`。本機開發寫入 `.dev.vars`（加入 `.gitignore`）；正式環境先建立 Project Secret（多 Worker 共用專案時建議以 `<WORKER_NAME>__<KEY>` 命名），部署時傳入名稱 `--secret <SECRET_NAME>`。
 - **外部 HTTP (`ctx.http.call`)**：改用標準 `fetch(url, { signal: AbortSignal.timeout(ms), redirect: "manual" })`（注意 `aigo-rs` 預設外部 `fetch` 若需自動跟隨轉址要明確傳 `redirect: "follow"`）。若沿用舊 Action 動態路徑，保留 `allowed_methods`、`allowed_path_prefix` 與私網 IP（SSRF）阻擋。
-- **AI 呼叫 (`ctx.ai.complete`)**：綁定 `[ai] binding = "AI"`，透過 `await env.AI.run(model, { messages }, { shape: "openai" })` 走平台 AI Gateway（本機可在 `.dev.vars` 設定 `OPENROUTER_API_KEY` 或 `ORANGE_AI_BASE_URL` + `ORANGE_AI_API_KEY`）。
+- **AI 呼叫 (`ctx.ai.complete`)**：綁定 `[ai] binding = "AI"`，透過 `await env.AI.run(model, { messages }, { shape: "openai" })` 走平台 AI Gateway（本機可在 `.dev.vars` 設定 `OPENROUTER_API_KEY` 或 `AIGO_AI_BASE_URL` + `AIGO_AI_API_KEY`）。
 
 ### 3.7 策略 B 專用：在 Worker 內以 Pyodide 執行原 Python Actions 的硬約束
 
 若採策略 B 直接執行原始 `actions/*.py`，必須遵守 `aigo-node22` 執行環境的實測限制（詳見 [`references/ctx-and-routes-mapping.md`](./references/ctx-and-routes-mapping.md)）：
 
+- 先將[完整範例](./examples/compat-pyodide-bridge/README.md)複製到獨立目錄。在 Node.js 22 下執行 `npm ci --ignore-scripts --no-audit --no-fund` 和 `npm run build`，再以 `node smoke.mjs` 實跑 `sync_report`。單跑 `aigo doctor -c wrangler.toml` 無法確認 Pyodide 檔案是否完整。
 - `aigo-node22` 沒有 `WebAssembly.Suspending` (JSPI)，但完整支援 `node:worker_threads`、`SharedArrayBuffer` 與 `Atomics.wait`。請將 Pyodide 跑在獨立 worker thread，讓同步的 `ctx.*` 透過 `SharedArrayBuffer` + `Atomics.wait` 阻塞等待主執行緒完成非同步 Binding RPC。
 - Worker thread 內呼叫 `loadPyodide` **必須**自訂 `stdout` 與 `stderr` callback，否則預設寫入 fd 會拋出 `"fd" argument must be of type number`。
 - **禁止**在 `wrangler.toml` 宣告 `[wasm_modules]` 載入 Pyodide（會觸發 Worker Wasm 預編譯錯誤）；將精簡版 Pyodide 與實際 `import` 到的 `.whl` 作為一般檔案或靜態資產隨 Bundle 讀取。
@@ -171,12 +172,16 @@ description: >-
    - 開啟瀏覽器驗證 SPA 載入、前端深層路由重新整理（SPA fallback）、資料查詢與寫入。
    - 驗證未授權欄位／跨表讀寫會被正確拒絕（403/400）。
    - 若有 Cron，呼叫 `http://127.0.0.1:8787/__scheduled?cron=<encoded-cron>` 驗證 `scheduled()` 分派。
-3. **部署前確認（必向使用者確認）**：
-   - 確認目標 `--api-url`、`--project`、`--route-host`、是否加 `--access-gated`（`internal` 必加、`external` 不加），以及所有 `--secret` 名稱皆已在目標 Project 建立。
-4. **正式部署與日誌驗收**：
+3. **確認控制面與身分**。換成已確認的網址，後續部署與查日誌沿用同一個 shell。換 shell 時重新執行以下兩行。
    ```sh
-   aigo deploy --project <project> -c wrangler.toml --route-host <app.example.com> --access-gated --secret <SECRET_A>
-   aigo logs --project <project> --service <worker-name> --tail 100 --timestamps
+   export AIGO_API_URL='https://team.example.com'
+   aigo auth whoami
+   ```
+   核對 `tenant_id`、`principal_id`、`roles` 和目標專案，不符就停止。確認網域和所有 `--secret` 鍵名已在目標專案建立。
+4. **取得明確同意後部署並查日誌**。以下為 `internal` 範例，必加 `--access-gated`。`external` 移除該旗標。專案、路由、Secret 鍵名和 Worker 名稱均換成實際值。
+   ```sh
+   aigo deploy --project shop -c wrangler.toml --route-host app.example.com --access-gated --secret API_KEY
+   aigo logs --project shop --service crm-portal --tail 100 --timestamps
    ```
 
 ## 5. 進階參考與可執行範本

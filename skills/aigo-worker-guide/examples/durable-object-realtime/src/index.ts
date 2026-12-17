@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 
 interface RoomNamespace extends DurableObjectNamespace<CollabRoom> {
   getByName(name: string): DurableObjectStub<CollabRoom>;
-  orange: {
+  aigo: {
     fork(
       sourceId: DurableObjectId,
       options: { name: string },
@@ -51,10 +51,7 @@ export class CollabRoom extends DurableObject<Env> {
   async listRecent(limit = 50) {
     const safeLimit = Math.min(Math.max(limit, 1), 200);
     return this.ctx.storage.sql
-      .exec(
-        "SELECT id, author, body, created_at FROM events ORDER BY id DESC LIMIT ?",
-        safeLimit,
-      )
+      .exec("SELECT id, author, body, created_at FROM events ORDER BY id DESC LIMIT ?", safeLimit)
       .toArray();
   }
 
@@ -125,7 +122,7 @@ export default {
       if (!body.targetName?.trim()) {
         return Response.json({ error: "targetName_required" }, { status: 400 });
       }
-      await env.ROOM.orange.fork(stub.id, { name: body.targetName.trim() });
+      await env.ROOM.aigo.fork(stub.id, { name: body.targetName.trim() });
       return Response.json({ forkedFrom: roomName, targetName: body.targetName.trim() });
     }
 
