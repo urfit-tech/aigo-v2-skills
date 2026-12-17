@@ -172,7 +172,7 @@ description: >-
    - 開啟瀏覽器驗證 SPA 載入、前端深層路由重新整理（SPA fallback）、資料查詢與寫入。
    - 驗證未授權欄位／跨表讀寫會被正確拒絕（403/400）。
    - 若有 Cron，呼叫 `http://127.0.0.1:8787/__scheduled?cron=<encoded-cron>` 驗證 `scheduled()` 分派。
-3. **確認控制面與身分**。換成已確認的網址，後續部署與查日誌沿用同一個 shell。換 shell 時重新執行以下兩行。
+3. **確認控制面與身分**。換成已確認的網址，後續部署與查日誌沿用同一個 shell。換 shell 時重新執行以下兩行。PowerShell 請將下方的 `export` 改為 `$env:AIGO_API_URL = 'https://team.example.com'`。
    ```sh
    export AIGO_API_URL='https://team.example.com'
    aigo auth whoami

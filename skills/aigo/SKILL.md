@@ -9,7 +9,7 @@ Get explicit approval before each mutation.
 
 ## Before anything
 
-1. Confirm the control plane origin. Replace the example URL and export it for the whole operation, including login, deployment and logs. Repeat in every new shell or CI job. A single `--api-url` flag only affects that invocation.
+1. Set the confirmed control plane origin in every shell or CI job. Replace the example below. In PowerShell on Windows x64, replace the `export` line with `$env:AIGO_API_URL = 'https://team.example.com'`.
 
    ```sh
    export AIGO_API_URL='https://team.example.com'
@@ -28,7 +28,7 @@ Get explicit approval before each mutation.
    aigo login --passkey --email dev@example.com
    ```
 
-   The person enters the terminal code on their console, checks the tenant and email, and approves with their passkey within five minutes. Add `--no-browser` to open the printed link manually. If the option or endpoint is unavailable, check the CLI and server versions. For password sign-in, use `aigo login --email dev@example.com` instead. Never collect passwords, verification codes, links or tokens.
+   The person enters the terminal code on their console, checks the tenant and email, and approves with their passkey within five minutes. On Windows, open the printed link manually. On macOS and Linux, `--no-browser` skips automatic opening. If the option or endpoint is unavailable, check the CLI and server versions. For password sign-in, use `aigo login --email dev@example.com` instead. Never collect passwords, verification codes, links or tokens.
 
    Repeat `aigo auth whoami` and stop if `tenant_id`, `principal_id` or `roles` differ from expectations. An existing `AIGO_TOKEN` takes precedence over saved credentials.
 

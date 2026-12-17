@@ -63,6 +63,37 @@ test("getting started checks the current identity before offering sign-in", () =
   expect(readFileSync(entry, "utf8")).not.toContain("/api/v1/system/mode");
 });
 
+test("Windows onboarding verifies a native client and offers a side-by-side install", () => {
+  const dir = join(skills, "aigo-getting-started");
+  const entry = readFileSync(join(dir, "SKILL.md"), "utf8");
+  const install = readFileSync(join(dir, "references/install-windows.md"), "utf8");
+  const login = readFileSync(join(dir, "references/sign-in.md"), "utf8");
+  expect(entry).toContain("Get-Command aigo -All");
+  expect(entry).toContain("./references/install-windows.md");
+  expect(entry).toContain("Remove-Item Env:AIGO_TOKEN,Env:AIGO_PASSWORD");
+  expect(install).toContain("$origin/install.ps1");
+  expect(install).toContain("$origin/cli/latest");
+  expect(install).toContain("-InstallDir $dir -NoModifyPath");
+  expect(login).not.toMatch(/Ctrl\+C.*Enter/);
+  expect(install).toContain("Restricted");
+  expect(install).toContain("aigo-v$version-windows-amd64.exe");
+  expect(install).toContain("SHA256SUMS");
+  expect(install).toContain("Get-FileHash");
+  const examples = cliExamples(join(dir, "references/install-windows.md"));
+  for (const command of [
+    "aigo --version",
+    "aigo skills list --json",
+    "aigo auth whoami",
+    "aigo update",
+  ]) {
+    expect(examples).toContainEqual({ command, checkFlags: true });
+  }
+  expect(install).not.toMatch(
+    /Invoke-Expression|\biex\b|Set-ExecutionPolicy|-ExecutionPolicy\s|Unblock-File/i,
+  );
+  expect([entry, install, login].join("\n")).not.toMatch(/\bwsl\b/i);
+});
+
 test("passkey sign-in guides work without a password or browser launcher", () => {
   for (const path of [
     "aigo/SKILL.md",
@@ -80,12 +111,14 @@ test("standalone remote workflows keep the confirmed control plane across comman
   for (const name of names) {
     const entry = readFileSync(join(skills, name, "SKILL.md"), "utf8");
     const target = entry.search(/^\s*export AIGO_API_URL=['"]https:\/\//m);
+    const powershell = entry.search(/\$env:AIGO_API_URL = ['"]https:\/\//);
     const firstCall = entry.search(/^\s*aigo (?:auth whoami|doctor --context|bootstrap|login)\b/m);
     expect(target, name).toBeGreaterThanOrEqual(0);
-    expect(firstCall, name).toBeGreaterThan(target);
+    expect(powershell, name).toBeGreaterThanOrEqual(0);
+    expect(firstCall, name).toBeGreaterThan(Math.max(target, powershell));
     expect(entry, name).not.toMatch(/^\s*aigo --api-url /m);
   }
-  for (const file of ["install-cli", "sign-in"]) {
+  for (const file of ["install-cli", "install-windows", "sign-in"]) {
     const reference = readFileSync(
       join(skills, "aigo-getting-started/references", file + ".md"),
       "utf8",

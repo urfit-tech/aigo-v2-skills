@@ -9,18 +9,24 @@ description: 安裝 AI-GO v2 CLI、從舊版切換、首次登入租戶或排除
 
 ## 確認網址與 CLI
 
-將範例換成主控台的 HTTPS 網址，只保留協定、主機和連接埠。在專用終端機執行（Windows 用 WSL），換終端機時重新設定。
+在每個終端機設定主控台的 HTTPS 網址，只保留協定、主機和連接埠。依環境選一行，換掉範例網址。
+
+```powershell
+$env:AIGO_API_URL = 'https://team.example.com'
+```
 
 ```sh
 export AIGO_API_URL='https://team.example.com'
-aigo skills list --json
 ```
 
-清單應只列出 `aigo`。找不到指令或結果不符時，用 `command -v aigo` 檢查路徑。已有 v2 就用完整路徑重試，後續沿用該路徑。沒有 v2 才[安裝 CLI](./references/install-cli.md)。
+執行 `aigo skills list --json`，清單應只有 `aigo`。若找不到或結果不符，用 PowerShell 的 `Get-Command aigo -All` 或 shell 的 `command -v aigo` 查路徑。已有 v2 就沿用完整路徑，沒有才安裝（[Windows x64](./references/install-windows.md) · [macOS 或 Linux](./references/install-cli.md)）。
 
 ## 核對身分
 
-使用本人帳號時，在同一終端機執行 `unset AIGO_TOKEN AIGO_PASSWORD`，避免沿用其他帳號的權杖或密碼。
+使用本人帳號時，先在專用終端機清除可能覆蓋登入身分的環境變數。
+
+- PowerShell 用 `Remove-Item Env:AIGO_TOKEN,Env:AIGO_PASSWORD -ErrorAction SilentlyContinue`。
+- macOS 或 Linux 用 `unset AIGO_TOKEN AIGO_PASSWORD`。
 
 ```sh
 aigo auth whoami
@@ -33,7 +39,7 @@ aigo auth whoami
 
 請本人用自己的信箱取代 `dev@example.com`，選一種方式登入。
 
-- 通行密鑰用 `aigo login --passkey --email dev@example.com`。核對主控台網址，輸入終端機顯示的驗證碼後核准。需手動開啟連結時加 `--no-browser`。
+- 通行密鑰用 `aigo login --passkey --email dev@example.com`。核對主控台網址，輸入終端機顯示的驗證碼後核准。Windows 請自行開啟顯示的連結，其他平台可加 `--no-browser`。
 - 密碼用 `aigo login --email dev@example.com`，依提示輸入。
 
 登入後重跑 `aigo auth whoami`。失敗時參考[登入與帳號復原](./references/sign-in.md)。勿索取密碼、驗證碼、權杖或連結。
