@@ -6,9 +6,11 @@
 #   Environment secret  AIGO_TOKEN  token of a ServiceAccount, stored in the
 #     `production` environment whose deployment branches are limited to the
 #     default branch, so a workflow on another branch cannot read it.
-#     Assign the ServiceAccount one role. The built-in deployer role covers every
-#     project in the tenant. Prefer a custom role with the view, propose_change,
-#     and deploy actions and project_ids set to this project only.
+#     The built-in deployer role covers every project in the tenant. Prefer a
+#     custom role with the view, propose_change, and deploy actions and
+#     project_ids set to the AIGO_PROJECT slug only; leave require_aal3 off.
+#     Assign the ServiceAccount only this one role; roles add up, so keeping
+#     deployer as well grants every project again.
 #   Variable  AIGO_API_URL  control-plane origin, without /api/v1
 #   Variable  AIGO_PROJECT  project slug
 #   Variable  AIGO_SERVICE  service name; the first run creates it without a route
