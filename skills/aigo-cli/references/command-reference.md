@@ -70,5 +70,4 @@
 | `aigo install` | `[--distribution k3s\|rke2\|existing]` `[--domain aigo.local]` `[--tenant default]` `[--output-dir ./aigo-install]` `[--dry-run]` `[--dns-provider <P> --acme-email <E> ... \| --tls-wildcard-secret-name <S> \| --self-signed-tls \| --no-wildcard-tls]` `[--s3-*]` `[--rotate-secrets]` | 產生地端自架安裝包與腳本（先跑 `--dry-run` 預覽） |
 | `aigo boot` | `[--prepare-ami]` `[--bootstrap-config /etc/aigo/bootstrap.json]` `[--dry-run]` `[--timeout-secs 300]` ... | 託管專機版（ManagedDedicated）節點開機自動化與 AMI 預備 |
 | `aigo agent-usage-manifest` | `[--namespace aigo-system]` | **唯讀**：列印叢集內 `aigo-agent` 用量服務、NetworkPolicy 與 RBAC YAML |
-| `aigo update` | 無（用 `--api-url` 或 `AIGO_API_URL` 指定部署） | 把這台電腦的 CLI 換成該部署執行的版本。會下載並覆蓋目前的執行檔，**先取得使用者同意**；部署沒有提供下載檔時會失敗，CLI 維持原狀 |
 | `aigo skills` | `list [--json]` / `show <NAME>` | **唯讀**：列出或輸出 `aigo` 二進位檔內嵌的官方維運技能（`aigo`、`aigo-install`） |

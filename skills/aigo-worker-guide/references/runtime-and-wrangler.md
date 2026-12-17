@@ -1,13 +1,5 @@
 # `aigo-rs` Worker 執行期、環境變數、多 Worker 與資料遷移細節
 
-## 目錄
-
-- 1. 本機與部署環境變數（Vars & Secrets）
-- 2. 模組規則 (`[[rules]]`)、建置 (`[build]`) 與檔案系統
-- 3. 多 Worker 同部署群組（Multi-Worker Groups）
-- 4. Durable Object 類別演進與 D1 / DO 資料搬移
-- 5. Sandbox 與動態 Worker Loader 配置
-
 ## 1. 本機與部署環境變數（Vars & Secrets）
 
 ### 本機 `aigo dev` 載入優先序

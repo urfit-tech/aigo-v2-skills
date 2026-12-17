@@ -5,29 +5,9 @@ description: >-
   取得 CLI、確認帳號能用的登入方式（CLI 不能用通行密鑰登入）、登入並核對租戶。
   使用者剛開通或剛從舊版 AI GO 升級、電腦上還沒有可用的 aigo CLI 或登入狀態、
   或 aigo login 失敗時啟用此技能。
-metadata:
-  version: "0.3.0"
 ---
 
 # 第一次使用 AI GO v2
-
-<!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
->
-> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
-> 2. **確認用對技能**：需求符合下列任一列時改用該技能。
->
->    | 要做的事 | 技能 |
->    | --- | --- |
->    | 用 CLI 與 kubectl 維運運作中的叢集：診斷、部署、通道、Catalog 匯出套用 | `aigo` |
->    | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO | `aigo-install` |
->    | 查 aigo 指令、旗標與執行前的安全守則 | `aigo-cli` |
->    | 開發、設定或除錯 Worker 與 Bindings | `aigo-worker-guide` |
->    | 決定用 Worker、Container Service、Catalog 範本或 Blueprint | `aigo-worker-vs-service` |
->    | 把舊版 AI-GO Custom App 遷移到 Worker | `aigo-custom-app-migration` |
->    | 把疑似平台缺陷或文件缺口回報給 AI GO 開發團隊 | `aigo-issue-report` |
-> 3. **疑似平台問題**：不要自行開 GitHub issue，改用 `aigo-issue-report`。
-<!-- aigo-skills:shared:end -->
 
 本技能把一台還沒設定過的電腦帶到「CLI 可以用、已經登入、確認是自己的租戶」。
 **電腦上還沒有可用的 CLI 或登入狀態時，不管使用者要做的是部署、開發還是搬遷，都先留在這裡**；走完之後再照第 6 節換技能。
@@ -49,7 +29,7 @@ aigo --api-url <租戶網址> auth whoami
 
 | 結果 | 接下來 |
 | --- | --- |
-| 三個都成功，`whoami` 的 `tenant_id` 是使用者的租戶 | 已就緒，照分流表換技能 |
+| 三個都成功，`whoami` 的 `tenant_id` 是使用者的租戶 | 已就緒，依第 6 節選擇技能 |
 | 找不到 `aigo` | 從第 1 節開始 |
 | 有 `aigo`，但 `aigo skills list` 失敗 | 這支不是 AI GO v2 的 CLI，看第 3 節 |
 | `whoami` 回 401 `missing Bearer token or session cookie` | CLI 連得到部署，只是沒有登入，從第 4 節開始 |
@@ -116,7 +96,6 @@ curl -s <租戶網址>/api/v1/system/mode
    要知道某個功能有沒有，看指令在不在（例如 `aigo auth --help` 有沒有 `forgot-password`）。
 
 裝不到時告訴使用者：目前照官方方式裝不到 CLI，要透過他平常聯絡 AI GO 的窗口請團隊提供。不重試，不從別處找安裝檔，不自行編譯。
-這是已知的狀況，不必再用 `aigo-issue-report` 回報。
 **裝不到 CLI 也繼續做第 4 節**：那一節只是確認帳號的狀態，不需要 CLI，而補上密碼要等別人處理，越早開始越好。
 `aigo update` 用的是同一個下載來源，裝不到時它也會失敗。
 

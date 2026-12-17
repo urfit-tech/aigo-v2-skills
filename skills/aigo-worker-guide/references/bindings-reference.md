@@ -2,20 +2,6 @@
 
 本文件列出 `aigo-rs` Worker 支援的所有 Bindings 設定語法、JavaScript / TypeScript 呼叫範例與錯誤處理慣例。
 
-## 目錄
-
-- 通用 Binding 錯誤處理
-- 1. KV (`[[kv_namespaces]]`)
-- 2. D1 SQLite (`[[d1_databases]]`)
-- 3. Managed PostgreSQL (`[[databases]]`)
-- 4. R2 物件儲存 (`[[r2_buckets]]`)
-- 5. Durable Objects (`[durable_objects]` + `[[migrations]]`)
-- 6. Queues (`[queues]`)
-- 7. Workflows (`[[workflows]]`)
-- 8. Cron Triggers (`[triggers]`)、Rate Limit (`[[ratelimits]]`) 與 Shared Cache
-- 9. Service Bindings & RPC (`[[services]]`) 與 Tail (`[[tail_consumers]]`)
-- 10. Workers AI (`[ai]`)、Hyperdrive、Email、Browser、Sandbox
-
 ## 通用 Binding 錯誤處理
 
 KV、R2、D1、Queue 與 Database 發生 HTTP / RPC 錯誤時，請讀取結構化屬性而非解析 `error.message` 字串：
