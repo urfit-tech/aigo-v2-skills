@@ -65,7 +65,7 @@ test("README and agent discovery cover the installed skills", () => {
       process.platform === "win32" && !lstatSync(link).isSymbolicLink()
         ? readFileSync(link, "utf8")
         : readlinkSync(link);
-    expect(target, name).toBe(`../../skills/${name}`);
+    expect(target.replaceAll(sep, "/"), name).toBe(`../../skills/${name}`);
   }
 });
 
