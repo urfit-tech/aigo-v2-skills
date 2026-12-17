@@ -13,6 +13,10 @@
 #   Variable  AIGO_PROJECT  project slug
 #   Variable  AIGO_SERVICE  service name; the first run creates it without a route
 #
+# To expose the service, add the route once outside CI: run the same `aigo up`
+# locally with --route-host <host> (add --access-gated to require sign-in), or
+# create an Ingress on the service's Networking tab in the console.
+#
 # On an existing Service, `aigo up` keeps secrets, env, resources, replicas, and
 # routes. Pass the same --dockerfile every run, keep --port equal to the
 # service port, and leave out --route-host.
