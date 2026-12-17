@@ -5,6 +5,7 @@
 
 | 檔案 | 所屬技能 | 用途 | 載入時機 |
 | --- | --- | --- | --- |
+| `skills/aigo-getting-started/SKILL.md` | aigo-getting-started | 第一次使用的起手流程：模式判定、取得 CLI、帳號的登入方式、登入與核對 | 技能觸發時 |
 | `skills/aigo/SKILL.md` | aigo | 用 CLI 與 kubectl 維運叢集的流程與停下來問的條件 | 技能觸發時 |
 | `skills/aigo-install/SKILL.md` | aigo-install | 安裝 AI-GO 的流程與必須由使用者決定的事 | 技能觸發時 |
 | `skills/aigo-cli/SKILL.md` | aigo-cli | CLI 的安全守則與各類操作流程 | 技能觸發時 |

@@ -5,7 +5,8 @@
 
 ## 原則
 
-- 只寫 AI GO v2。舊版 AI GO 的名詞、端點、流程只能出現在 `aigo-custom-app-migration`。
+- 只寫 AI GO v2。舊版 AI GO 的名詞、端點、流程只能出現在 `aigo-custom-app-migration`；
+  `aigo-getting-started` 例外，但只限於分辨兩代（租戶網址是哪一代、電腦上的 `aigo` 是哪一代）所需的最少內容。
 - 技能裡寫的每個指令、旗標、行為都要能對照 AI GO v2 原始碼或 CLI 輸出驗證。
   對不上的不要寫；原始碼與文件不一致時以原始碼為準，並在 `CHANGELOG.md` 記下來。
 - 每個技能可以被單獨安裝，所以技能目錄以外的檔案不能當成一定存在。

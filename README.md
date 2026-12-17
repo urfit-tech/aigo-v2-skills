@@ -6,6 +6,7 @@
 
 | Skill 名稱 | 路徑 | 用途與觸發時機 |
 | --- | --- | --- |
+| `aigo-getting-started` | [`skills/aigo-getting-started/SKILL.md`](./skills/aigo-getting-started/SKILL.md) | 第一次使用時的起手流程：確認部署與模式（線上託管或自管）、取得 CLI、確認帳號能用的登入方式、登入並核對租戶。從舊版 AI GO 升級過來也從這裡開始。 |
 | `aigo` | [`skills/aigo/SKILL.md`](./skills/aigo/SKILL.md) | 用 CLI 和 kubectl 診斷叢集、部署服務、管理通道、匯出及套用 Catalog 範本。 |
 | `aigo-install` | [`skills/aigo-install/SKILL.md`](./skills/aigo-install/SKILL.md) | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO，預覽安裝內容並驗證叢集。 |
 | `aigo-custom-app-migration` | [`skills/aigo-custom-app-migration/SKILL.md`](./skills/aigo-custom-app-migration/SKILL.md) | 將舊版 AI-GO Custom App（Builder App：React SPA + Python Actions + Data Center / Custom Objects / Storage / Crons / Egress）遷移至 `aigo-rs` Worker，涵蓋原生重構與 Pyodide 相容層兩種路徑。 |
@@ -88,6 +89,7 @@ aigo-v2-skills/
 ├── evals/
 ├── resources/hooks/         SessionStart hook 範本
 └── skills/
+    ├── aigo-getting-started/
     ├── aigo/
     ├── aigo-install/
     ├── aigo-cli/
