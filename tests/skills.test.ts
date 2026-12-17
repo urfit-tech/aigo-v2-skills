@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { version } from "../plugin.json";
+import { description, version } from "../plugin.json";
 import { cliExamples } from "../scripts/cli-examples";
 import { readManifests } from "../scripts/sync-version";
 
@@ -33,6 +33,7 @@ test("plugin manifests and changelog match plugin.json", () => {
   expect(version).toMatch(/^\d+\.\d+\.\d+$/);
   for (const { path, plugin } of readManifests()) {
     expect(plugin.version, `${path} 請執行 bun scripts/sync-version.ts`).toBe(version);
+    expect(plugin.description, path).toBe(description);
     if (plugin.source) expect(resolve(root, plugin.source.path)).toBe(root);
     else expect(resolve(root, plugin.skills)).toBe(skills);
   }
@@ -45,21 +46,29 @@ test("maintenance and scenario links resolve", () => {
   localLinks(join(root, "tests/scenarios.md"));
 });
 
-test("installer previews and writes use the same explicit bundle directory", () => {
-  const commands = cliExamples(join(skills, "aigo-install/SKILL.md"))
-    .filter(({ command, checkFlags }) => checkFlags && command.startsWith("aigo-install install "))
-    .map(({ command }) => command);
-  const previews = commands.filter((command) => command.endsWith(" --dry-run"));
-  const writes = commands.filter((command) => !previews.includes(command));
-  expect(writes.length).toBeGreaterThan(0);
-  for (const command of writes) {
-    expect(command).toMatch(/ --output-dir \S+/);
-  }
-  expect(previews).toEqual(writes.map((command) => command + " --dry-run"));
+test("CLI checks accept only one executable path", () => {
+  const result = Bun.spawnSync([process.execPath, "scripts/check-cli.ts", "first", "second"], {
+    cwd: root,
+  });
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr.toString()).toContain("bun scripts/check-cli.ts [aigo 路徑]");
+});
+
+test("getting started checks the current identity before offering sign-in", () => {
+  const entry = join(skills, "aigo-getting-started/SKILL.md");
+  const commands = cliExamples(entry).map(({ command }) => command);
+  expect(commands.slice(0, 2)).toEqual(["aigo skills list --json", "aigo auth whoami"]);
+  expect(commands).toContain("aigo login --passkey --email dev@example.com");
+  expect(commands).toContain("aigo login --email dev@example.com");
+  expect(readFileSync(entry, "utf8")).not.toContain("/api/v1/system/mode");
 });
 
 test("passkey sign-in guides work without a password or browser launcher", () => {
-  for (const path of ["aigo/SKILL.md", "aigo-cli/SKILL.md", "aigo-getting-started/references/sign-in.md"]) {
+  for (const path of [
+    "aigo/SKILL.md",
+    "aigo-cli/SKILL.md",
+    "aigo-getting-started/references/sign-in.md",
+  ]) {
     const guide = readFileSync(join(skills, path), "utf8");
     expect(guide, path).toMatch(/^\s*aigo login --passkey --email dev@example\.com\s*$/m);
     expect(guide, path).toContain("--no-browser");
@@ -197,23 +206,7 @@ for (const file of new Bun.Glob("skills/*/examples/**/*.toml").scanSync(root)) {
   });
 }
 
-test("embedded guides keep operator commands separate from client API bootstrap", () => {
+test("the embedded tenant guide works without Kubernetes access", () => {
   const client = readFileSync(join(skills, "aigo/SKILL.md"), "utf8");
-  expect(client).not.toMatch(/aigo-install|kubectl|kubeconfig/);
-  const examples = cliExamples(join(skills, "aigo-install/SKILL.md"));
-  const commands = examples.map(({ command }) => command.split(" ").slice(0, 2).join(" "));
-  expect(commands).toEqual(
-    expect.arrayContaining([
-      "aigo bootstrap",
-      "aigo-install install",
-      "aigo-install ui",
-      "aigo-install boot",
-      "aigo-install agent-usage-manifest",
-    ]),
-  );
-  for (const file of new Bun.Glob("**/*.{md,sh}").scanSync(skills)) {
-    expect(readFileSync(join(skills, file), "utf8"), file).not.toMatch(
-      /\baigo (?:install|ui|boot|agent-usage-manifest|skills show aigo-install)\b/,
-    );
-  }
+  expect(client).not.toMatch(/kubectl|kubeconfig/);
 });

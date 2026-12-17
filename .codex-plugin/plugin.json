@@ -1,12 +1,12 @@
 {
   "name": "aigo-skills",
-  "version": "0.4.3",
-  "description": "Install and operate AI-GO, migrate Custom Apps, build Workers, and choose between Workers and Container Services.",
+  "version": "0.5.0",
+  "description": "Manage AI-GO tenant services, migrate Custom Apps, build Workers, and choose between Workers and Container Services.",
   "repository": "https://github.com/urfit-tech/aigo-v2-skills",
   "skills": "./skills/",
   "interface": {
     "displayName": "AIGO Skills",
-    "shortDescription": "AI-GO installation, operations, migration, and Worker development.",
+    "shortDescription": "AI-GO tenant operations, migration, and Worker development.",
     "category": "Productivity",
     "capabilities": [
       "Interactive",

@@ -3,8 +3,9 @@ import { join, resolve } from "node:path";
 import { cliExamples } from "./cli-examples";
 
 const root = resolve(import.meta.dir, "..");
+const name = "aigo";
 
-function checkCli(name: string, binary: string) {
+function checkCli(binary: string) {
   const cli = Bun.which(binary);
   if (!cli) {
     throw new Error(`找不到 ${binary}，請指定 AI-GO v2 的執行檔路徑。`);
@@ -60,7 +61,6 @@ function checkCli(name: string, binary: string) {
   let count = 0;
   for (const file of new Bun.Glob("skills/**/*.{md,sh}").scanSync(root)) {
     for (const { command, checkFlags } of cliExamples(join(root, file))) {
-      if (!command.startsWith(name + " ")) continue;
       try {
         checkCommand(command, checkFlags);
         count++;
@@ -73,8 +73,8 @@ function checkCli(name: string, binary: string) {
 }
 
 try {
-  checkCli("aigo", Bun.argv[2] ?? "aigo");
-  if (Bun.argv[3]) checkCli("aigo-install", Bun.argv[3]);
+  if (Bun.argv.length > 3) throw new Error("用法：bun scripts/check-cli.ts [aigo 路徑]");
+  checkCli(Bun.argv[2] ?? name);
 } catch (error) {
   console.error(String(error));
   process.exit(1);
