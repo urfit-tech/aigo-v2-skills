@@ -43,7 +43,7 @@ command -v aigo
 aigo skills list --json
 ```
 
-清單須同時包含 `aigo` 和 `aigo-install`。兩代都叫 `aigo`，單看版號無法辨別。若清單不符或不支援 `skills`，依上面的安裝方式分開兩代 CLI，不要直接覆蓋或更新。若選用獨立安裝路徑，後續每個 `aigo` 都換成該執行檔的完整路徑。
+清單只有 `aigo`。兩代都叫 `aigo`，單看版號無法辨別。若清單不符或不支援 `skills`，依上面的安裝方式分開兩代 CLI，不要直接覆蓋或更新。若選用獨立安裝路徑，後續每個 `aigo` 都換成該執行檔的完整路徑。
 
 ## 核對登入身分
 
@@ -61,4 +61,4 @@ aigo auth whoami
 
 告知已確認的租戶、身分與下一步。剛升級時，先分辨是搬舊版 Custom App 還是部署新專案。兩代專案分目錄保存，各自使用自己的 `.aigo/`。
 
-若已安裝對應技能，搬遷用 `aigo-custom-app-migration`，選型用 `aigo-worker-vs-service`，開發 Worker 用 `aigo-worker-guide`，部署和日誌用 `aigo-cli`。只有自架控制面才用 `aigo-install`。仍缺資料時，說明卡在哪一步及誰能協助。
+若已安裝對應技能，搬遷用 `aigo-custom-app-migration`，選型用 `aigo-worker-vs-service`，開發 Worker 用 `aigo-worker-guide`，部署和日誌用 `aigo-cli`。授權人員安裝或維運自管叢集才用 `aigo-install`。仍缺資料時，說明卡在哪一步及誰能協助。

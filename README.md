@@ -11,8 +11,8 @@
 | 開發或除錯 Worker | [`aigo-worker-guide`](./skills/aigo-worker-guide/SKILL.md) | 幫這個 Worker 加上 KV 快取，並在本機測試。 |
 | 搬遷舊版 Custom App | [`aigo-custom-app-migration`](./skills/aigo-custom-app-migration/SKILL.md) | 先盤點這個 Builder App 的 Python Actions 和資料表，再評估怎麼搬。 |
 | 查 CLI 用法、在本機開發或部署 | [`aigo-cli`](./skills/aigo-cli/SKILL.md) | 怎麼檢查 Worker 打包結果？先不要部署。 |
-| 維運租戶服務或自管叢集 | [`aigo`](./skills/aigo/SKILL.md) | 查服務狀態和最近的部署紀錄。 |
-| 自架 AI-GO 控制面 | [`aigo-install`](./skills/aigo-install/SKILL.md) | 在既有 Kubernetes 叢集安裝 AI-GO，先給我看安裝預覽。 |
+| 維運租戶服務 | [`aigo`](./skills/aigo/SKILL.md) | 查服務狀態和最近的部署紀錄。 |
+| 授權人員安裝與維運自管叢集 | [`aigo-install`](./skills/aigo-install/SKILL.md) | 在既有 Kubernetes 叢集安裝 AI-GO，先給我看安裝預覽。 |
 
 ## 安裝與更新
 
@@ -48,13 +48,10 @@ Antigravity 全域外掛可用 `ln -s /path/to/aigo-v2-skills ~/.gemini/config/p
 
 第一次連上租戶，請從[確認網址與登入身分](./skills/aigo-getting-started/SKILL.md)開始。線上託管的使用者只需連到現有控制面，無須準備 kubeconfig 或安裝叢集。
 
-兩代執行檔都叫 `aigo`。執行 v2 指令前，先用 `aigo skills list --json` 確認清單包含 `aigo` 和 `aigo-install`。如果不支援 `skills`，請先確認執行檔路徑，改用 v2 的完整路徑。單看 `--version` 無法辨別兩代 CLI。
+兩代執行檔都叫 `aigo`。執行 v2 指令前，先用 `aigo skills list --json` 確認清單只有 `aigo`。如果不支援 `skills`，請先確認執行檔路徑，改用 v2 的完整路徑。單看 `--version` 無法辨別兩代 CLI。
 
-v2 CLI 可離線顯示建置時收錄的兩份技能，無須另外安裝技能庫。
+用 `aigo skills show aigo` 離線閱讀租戶操作指南。控制面 API 初始化仍使用 `aigo bootstrap`。
 
-```sh
-aigo skills show aigo
-aigo skills show aigo-install
-```
+授權維運人員使用獨立的內部執行檔 `aigo-install`，以 `aigo-install skills show aigo-install` 閱讀安裝及叢集維運指南。
 
 技能庫的版本與 CLI 版本各自管理。改版內容見[變更紀錄](./CHANGELOG.md)，驗證方式見[維護指南](./AGENTS.md)。

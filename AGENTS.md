@@ -15,7 +15,7 @@ bun scripts/check-cli.ts ../aigo-rs/target/debug/aigo
 
 `bun test` 檢查外掛版本、技能中繼資料、連結、Blueprint、Worker 和 D1 佇列行為。CI 在 Linux 和 Windows 執行，Bash 部署腳本只在 Unix 上用模擬的 `aigo` 和 `kubectl` 測試。Linux CI 另在 Node.js 22 [建置並執行 Pyodide 範例](./skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md)。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
 
-第二個指令接受 v2 執行檔路徑，省略時使用 PATH 中的 `aigo`。它比對兩份內嵌文件，並透過 `aigo help` 核對指令名稱及 shell 範例的旗標。它不執行範例，也不驗證參數組合或遠端行為。
+第二個指令預設只檢查用戶端，省略路徑時使用 PATH 中的 `aigo`。授權維運人員可用 `bun scripts/check-cli.ts <aigo 路徑> <aigo-install 路徑>` 同時檢查兩者。每個執行檔應只列出自己的同名技能。檢查程式比對內嵌文件，並透過各自的 `help` 核對指令名稱及 shell 範例的旗標。它不執行範例，也不驗證參數組合或遠端行為。
 
 改動 Worker API 或範例時，指定本機 v2 CLI 並備妥 Node.js 22.16 以上。以下測試在暫存目錄執行 `aigo dev`，透過回送位址驗證 Workflow 載入與房間資料複製。未提供 `AIGO_V2_CLI` 時略過這兩項。
 
@@ -27,7 +27,7 @@ AIGO_V2_CLI=../aigo-rs/target/debug/aigo bun test
 
 `aigo` 和 `aigo-install` 只會把 `SKILL.md` 編進 CLI。保留單行英文 `description`、LF 換行及完整的離線步驟，不依賴其他檔案。
 
-若修改了這兩份文件，將 `aigo-v2-skills` 和 `aigo-rs` 放在同一層。在 `aigo-rs` 執行 `./scripts/sync-cli-skills.sh`，再用 `./scripts/sync-cli-skills.sh --check` 比對副本。重新建置 CLI 後回到這裡重跑 `check-cli.ts`。
+修改內嵌文件後，在對應執行檔的原始碼倉庫同步該技能副本並重新建置，再回到這裡重跑 `check-cli.ts`。用戶端在同層的 `aigo-rs` 執行 `./scripts/sync-cli-skills.sh` 和 `./scripts/sync-cli-skills.sh --check`。
 
 ## 更新版本
 

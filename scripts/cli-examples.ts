@@ -19,7 +19,7 @@ export function cliExamples(file: string) {
     const text = expandArgumentArrays(code.replace(/\\\r?\n/g, " "));
     for (const line of text.split("\n")) {
       const command = line.split(/\s+#/)[0].trim();
-      if (command.startsWith("aigo ")) examples.push({ command, checkFlags: true });
+      if (/^aigo(?:-install)? /.test(command)) examples.push({ command, checkFlags: true });
     }
     return code;
   }
@@ -31,7 +31,7 @@ export function cliExamples(file: string) {
       code: (code, meta) =>
         meta?.language === "sh" || meta?.language === "bash" ? shell(code) : code,
       codespan: (command) => {
-        if (command.startsWith("aigo ")) examples.push({ command, checkFlags: false });
+        if (/^aigo(?:-install)? /.test(command)) examples.push({ command, checkFlags: false });
         return command;
       },
     });

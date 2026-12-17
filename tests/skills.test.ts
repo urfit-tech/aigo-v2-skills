@@ -174,3 +174,24 @@ for (const file of new Bun.Glob("skills/*/examples/**/*.toml").scanSync(root)) {
     }
   });
 }
+
+test("embedded guides keep operator commands separate from client API bootstrap", () => {
+  const client = readFileSync(join(skills, "aigo/SKILL.md"), "utf8");
+  expect(client).not.toMatch(/aigo-install|kubectl|kubeconfig/);
+  const examples = cliExamples(join(skills, "aigo-install/SKILL.md"));
+  const commands = examples.map(({ command }) => command.split(" ").slice(0, 2).join(" "));
+  expect(commands).toEqual(
+    expect.arrayContaining([
+      "aigo bootstrap",
+      "aigo-install install",
+      "aigo-install ui",
+      "aigo-install boot",
+      "aigo-install agent-usage-manifest",
+    ]),
+  );
+  for (const file of new Bun.Glob("**/*.{md,sh}").scanSync(skills)) {
+    expect(readFileSync(join(skills, file), "utf8"), file).not.toMatch(
+      /\baigo (?:install|ui|boot|agent-usage-manifest|skills show aigo-install)\b/,
+    );
+  }
+});

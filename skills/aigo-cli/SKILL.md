@@ -7,9 +7,9 @@ description: >-
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
 
-實際操作前，用 `aigo skills list --json` 確認清單包含 `aigo` 和 `aigo-install`。若不支援 `skills`，先檢查執行檔路徑，改用 v2 的完整路徑再繼續。兩代 CLI 同名，請勿只看版號就執行 `aigo update`。
+實際操作前，用 `aigo skills list --json` 確認清單只有 `aigo`。若不支援 `skills`，先檢查執行檔路徑，改用 v2 的完整路徑再繼續。兩代 CLI 同名，請勿只看版號就執行 `aigo update`。
 
-查旗標時先看 [CLI 速查表](./references/command-reference.md) 和本機 `aigo help`。需要用 kubectl 維運叢集時，可從 `aigo skills show aigo` 讀取流程。自架安裝則看 `aigo skills show aigo-install`。
+查旗標時先看 [CLI 速查表](./references/command-reference.md) 和本機 `aigo help`。租戶操作流程可用 `aigo skills show aigo` 離線查閱。
 
 ---
 
@@ -31,7 +31,7 @@ description: >-
 
 ---
 
-## 2. 認證、環境檢查與本機主控台
+## 2. 認證與環境檢查
 
 下例換成已確認的控制面網址。登入、部署與查日誌沿用同一個 shell，換終端機、代理另開 shell 或換 CI job 時要重新設定。核對 `tenant_id`、`principal_id` 和 `roles`，不符就停止。純本機操作可略過此步，尚未初始化的控制面見第 6.2 節。
 
@@ -53,14 +53,6 @@ aigo auth whoami
 - **AAL3 Passkey 升階驗證**：
   ```sh
   aigo auth step-up
-  ```
-- **啟動內嵌本機 Web Console**：
-  ```sh
-  # 自管叢集，連接已確認的 kubeconfig context
-  aigo ui --context prod
-
-  # 啟動純離線展示沙箱（不接觸真實叢集）
-  aigo ui --offline --seed-demo
   ```
 
 ---
@@ -198,9 +190,9 @@ aigo marketplace install-addon --project shop --addon postgres-pro --plan starte
 
 ---
 
-## 6. Catalog 範本、叢集基礎設施元件與自架安裝
+## 6. Catalog 範本、叢集基礎設施元件與控制面初始化
 
-線上託管租戶可透過控制面查詢範本和元件。以下需要 `kubectl` 的步驟與自架安裝只適用於有叢集權限的自管環境。
+線上託管租戶可透過控制面查詢範本和元件。以下需要 `kubectl` 的步驟只適用於有叢集權限的自管環境。
 
 ### 6.1 匯出與套用 Catalog v3 應用範本 / 基礎設施元件
 
@@ -230,16 +222,11 @@ aigo marketplace install-addon --project shop --addon postgres-pro --plan starte
    aigo doctor --context prod --output json
    ```
 
-### 6.2 地端自架安裝 (`install`, `bootstrap`)
+### 6.2 透過控制面 API 建立首位管理員 (`bootstrap`)
+
+先確認已安裝的自管控制面網址及對應的 Kubernetes context。
 
 ```sh
-# 1. 先用 --dry-run 預覽安裝清單
-aigo install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --dry-run
-
-# 2. 使用者確認後輸出安裝包至目錄（切勿未經明確同意傳入 --rotate-secrets）
-aigo install --distribution k3s --domain example.com --acme-email ops@example.com --dns-provider cloudflare --output-dir ./aigo-install
-
-# 3. 完成安裝後，分別填入新控制面的網址及對應的 Kubernetes context
 export AIGO_API_URL='https://team.example.com'
 aigo doctor --context prod --output text
 curl -qfsS "$AIGO_API_URL/api/v1/system/mode"

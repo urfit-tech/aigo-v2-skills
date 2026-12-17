@@ -9,8 +9,8 @@
 | `--api-url <URL>` | `AIGO_API_URL` | `http://127.0.0.1:8080`；目標控制面 API 位址 |
 | `--token <TOKEN>` | `AIGO_TOKEN` | 覆寫本機儲存的 CLI Bearer Token / ServiceAccount Token |
 | — | `AIGO_PASSWORD` | 供 `aigo login` 與 `aigo bootstrap` 非互動讀取密碼 |
-| — | `AIGO_BOOTSTRAP_TOKEN` | 供 `aigo bootstrap` 或 `aigo ui` 使用之叢集初始化權杖 |
-| `--kubeconfig <PATH>` | `KUBECONFIG` | 供 `aigo doctor`、`aigo ui` 指定 kubeconfig 路徑 |
+| — | `AIGO_BOOTSTRAP_TOKEN` | 供 `aigo bootstrap` 使用之叢集初始化權杖 |
+| `--kubeconfig <PATH>` | `KUBECONFIG` | 供 `aigo doctor` 指定 kubeconfig 路徑 |
 | — | `AIGO_CATALOG_BUNDLE` | 供 `aigo templates`、`aigo components` 覆寫離線目錄包路徑 |
 | — | `AIGO_BINDING_HOST_URL` | 供 `aigo d1 --remote`、`aigo migrate --remote` 指定遠端 binding host |
 | — | `AIGO_CAPABILITY_TOKEN_FILE` / `AIGO_CAPABILITY_TOKEN` | 供 `--remote` 資料操作提供具該 Worker Binding 授權之短期權杖檔或字串 |
@@ -66,13 +66,9 @@
 | `aigo logs` | `--project <P>` `(--service <NAME> \| --pod <POD>)` `[--container <C>]` `[--previous]` `[--timestamps]` `[--tail 100]` `[-f/--follow]` | **唯讀**：查詢或即時追蹤服務、Worker、資料庫或 Pod 日誌 |
 | `aigo connect` | `--project <P>` `(--target <NAME> \| --pod <POD>)` `[--port <N>]` `[--listen <IP:PORT>]` `[--step-up]` `[--no-browser]` | **需 AAL3**：建立連往內部資料庫或服務的安全本機通道 |
 | `aigo doctor` | `[-c <MANIFEST>... [-e <ENV>]]` `[--kubeconfig <PATH>]` `[--context <CTX>]` `[--namespace aigo-system]` `[--output text\|json \| --json]` `[--timeout-secs 10]` | **唯讀**。有 `-c` 時檢查本機 Worker 打包。無 `-c` 時檢查控制面，未指定 context 也可能使用預設的 Kubernetes 連線。 |
-| `aigo ui` | `[--context <CTX>]` `[--kubeconfig <PATH>]` `[--offline/--demo]` `[--demo-tenant-plan free\|...]` `[--seed-demo[=true\|false]]` `[--listen 127.0.0.1:8080]` `[--no-browser]` `[--state-dir <DIR>]` `[--database-url <URL>]` | 啟動本機內嵌 Web Console（`--offline` 與真實叢集參數互斥） |
 | `aigo billing` | `status` / `set-cap (--usd <AMOUNT> \| --unlimited)` | `status` 唯讀；`set-cap` **需 AAL3** 修改月度硬性花費上限 |
 | `aigo marketplace` | `list` / `install-addon --project <P> --addon <ID> [--plan starter]` / `publish --id <ID> --name <N> --blueprint <PATH> [--category blueprint] [--description <D>] [--price-usd 0] [--public]` | 瀏覽市集、安裝受管 Add-on（自動注入加密 Secret）或發布 Blueprint 範本 |
 | `aigo templates` | `list [--bundle <PATH>] [--json]` / `export <TEMPLATE> --project <P> [--domain <D>] [--cluster-issuer <CI>] [--set key=val...] [--format yaml\|json] [--bundle <PATH>]` | **唯讀匯出** Catalog v3 應用範本（套用須用 `kubectl apply --server-side --field-manager aigo-catalog`） |
 | `aigo components` | `list [--capability <CAP>] [--bundle <PATH>] [--json]` / `export <COMP...> [--format helmchart\|helm\|flux\|argocd] [--namespace aigo-system] [--bundle <PATH>]` | **唯讀匯出** 叢集基礎設施元件（套用須用 `kubectl apply --server-side --field-manager aigo`） |
-| `aigo install` | `[--distribution k3s\|rke2\|existing]` `[--domain aigo.local]` `[--tenant default]` `[--output-dir ./aigo-install]` `[--dry-run]` `[--dns-provider <P> --acme-email <E> ... \| --tls-wildcard-secret-name <S> \| --self-signed-tls \| --no-wildcard-tls]` `[--s3-*]` `[--rotate-secrets]` | 產生地端自架安裝包與腳本（先跑 `--dry-run` 預覽） |
-| `aigo boot` | `[--prepare-ami]` `[--bootstrap-config /etc/aigo/bootstrap.json]` `[--dry-run]` `[--timeout-secs 300]` ... | 託管專機版（ManagedDedicated）節點開機自動化與 AMI 預備 |
-| `aigo agent-usage-manifest` | `[--namespace aigo-system]` | **唯讀**：列印叢集內 `aigo-agent` 用量服務、NetworkPolicy 與 RBAC YAML |
-| `aigo skills` | `list [--json]` / `show <NAME>` | **唯讀**：列出或輸出 `aigo` 二進位檔內嵌的官方維運技能（`aigo`、`aigo-install`） |
+| `aigo skills` | `list [--json]` / `show aigo` | **唯讀**：列出或輸出 `aigo` 二進位檔內嵌的租戶操作技能 `aigo` |
 | `aigo update` | `--api-url <URL>` | 以指定部署提供的版本替換目前的 CLI 執行檔。先確認目標與使用者同意。技能庫由原安裝工具更新。 |
