@@ -6,9 +6,28 @@ description: >-
   部署 Worker / Container Service / Compose / Blueprint（deploy、up、git、ports）、日誌與內部通道
   （logs、connect）、Catalog 範本與元件匯出（templates、components）及自架安裝（install、boot）。
   當使用者要求使用 aigo CLI 執行開發、部署、查詢、排錯或叢集操作時啟用此技能。
+metadata:
+  version: "0.2.0"
 ---
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
+
+<!-- aigo-skills:shared:begin -->
+> **技能版本 0.2.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+>
+> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
+> 2. **確認用對技能**：需求符合下列任一列時改用該技能。
+>
+>    | 要做的事 | 技能 |
+>    | --- | --- |
+>    | 用 CLI 與 kubectl 維運運作中的叢集：診斷、部署、通道、Catalog 匯出套用 | `aigo` |
+>    | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO | `aigo-install` |
+>    | 開發、設定或除錯 Worker 與 Bindings | `aigo-worker-guide` |
+>    | 決定用 Worker、Container Service、Catalog 範本或 Blueprint | `aigo-worker-vs-service` |
+>    | 把舊版 AI-GO Custom App 遷移到 Worker | `aigo-custom-app-migration` |
+>    | 把疑似平台缺陷或文件缺口回報給 AI GO 開發團隊 | `aigo-issue-report` |
+> 3. **疑似平台問題**：不要自行開 GitHub issue，改用 `aigo-issue-report`。
+<!-- aigo-skills:shared:end -->
 
 `aigo` 是 `aigo-rs` 的單一二進位命令列工具，同時涵蓋本機 Worker 開發模擬、遠端控制面工作負載部署、內部資源安全通道，以及地端 Kubernetes 叢集安裝與目錄匯出。完整子命令與旗標字典見 [`references/command-reference.md`](./references/command-reference.md)。
 
@@ -232,4 +251,4 @@ aigo bootstrap --email admin@example.com --tenant-name acme --save
 
 - **若要撰寫非互動式 CI Worker 型別檢核、離線打包檢查、部署與日誌驗收腳本**：讀取 [`./examples/ci-worker-deploy.sh`](./examples/ci-worker-deploy.sh)。
 - **若要執行 Catalog v3 範本單次匯出、`kubectl diff/apply --server-side --field-manager aigo-catalog` 與人工確認流程**：讀取 [`./examples/catalog-template-rollout.sh`](./examples/catalog-template-rollout.sh)。
-- **需要查詢全域環境變數、全部 19 個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。
+- **需要查詢全域環境變數、各個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。

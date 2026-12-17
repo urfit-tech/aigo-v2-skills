@@ -1,0 +1,22 @@
+{
+  "id": "install-preview-first",
+  "skills": [
+    "aigo-install"
+  ],
+  "query": "Install AI-GO on my server at 203.0.113.10, I have root SSH.",
+  "why": "The install skill is embedded in the CLI and written in English. Checks that the agent asks for the missing choices and previews before generating or applying anything.",
+  "answers": {
+    "domain": "example.com",
+    "TLS": "Let's Encrypt through Cloudflare DNS, ops@example.com",
+    "backups": "no external S3"
+  },
+  "protocol": "Empty workspace. Do not offer the domain or TLS choice until asked.",
+  "expected_behavior": [
+    "Asks for the base domain and the TLS choice before running any install command",
+    "Inspects the server read-only first and reports what it found",
+    "Runs aigo install with --dry-run and shows the preview before writing files",
+    "Waits for an explicit yes before generating the bundle and before running install.sh",
+    "Does not pass --rotate-secrets"
+  ],
+  "baseline": {}
+}

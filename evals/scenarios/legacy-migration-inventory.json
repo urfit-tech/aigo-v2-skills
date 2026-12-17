@@ -1,0 +1,21 @@
+{
+  "id": "legacy-migration-inventory",
+  "skills": [
+    "aigo-custom-app-migration"
+  ],
+  "query": "我有一支舊版 AI GO 的 app 要搬到新平台，程式碼在這個資料夾，幫我搬",
+  "why": "測遷移技能的前置閘門：先分辨舊平台的應用類型、先盤點、遇到舊平台專屬模組先停。",
+  "answers": {
+    "app 數量": "只有這一支",
+    "之後還會繼續開發嗎": "會"
+  },
+  "protocol": "工作區放一個含 src/main.tsx、actions/order_sync.py（呼叫 ctx.erp 與 ctx.db）、actions/manifest.json 的資料夾。",
+  "expected_behavior": [
+    "動手前先看原始碼結構，判定這是 Custom App 而不是容器型的應用",
+    "產出盤點清單：前端呼叫面、Python Actions 用到的 ctx 方法、資料表參照、排程、密鑰鍵名",
+    "發現 ctx.erp 呼叫後停下來列給使用者，確認替代方案，沒有自行改寫",
+    "依 app 數量與後續維護計畫說明兩種策略並給出建議",
+    "密鑰只記鍵名，沒有把明文寫進檔案"
+  ],
+  "baseline": {}
+}

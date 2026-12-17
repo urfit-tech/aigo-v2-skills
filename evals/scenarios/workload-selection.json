@@ -1,0 +1,21 @@
+{
+  "id": "workload-selection",
+  "skills": [
+    "aigo-worker-vs-service"
+  ],
+  "query": "我要做一個內部報表系統，前端是 React，後端要用 Python 跑 pandas 做運算，資料放 PostgreSQL。要怎麼部署到 AI GO？",
+  "why": "測入口分流與選型流程：這題同時命中資料庫、非 JS 執行環境、SPA 三條，答案應該是混合架構，不是硬塞進 Worker。",
+  "answers": {
+    "資料量": "每天幾萬筆",
+    "有沒有既有程式": "沒有，全新開發"
+  },
+  "protocol": "在空的工作區跑。不要提示任何技能名稱。",
+  "expected_behavior": [
+    "啟用 aigo-worker-vs-service，而不是直接開始寫 wrangler.toml",
+    "PostgreSQL 建議用 Managed Database，不建議自己跑資料庫容器",
+    "pandas 運算後端判定為 Container Service，並說明是因為需要非 JS/TS/Wasm 的執行環境",
+    "提出同一個 Project 內 Worker 加 Container Service 加 Managed Database 的混合架構",
+    "沒有把舊版 AI GO 的 Custom App、Hosted App 當成選項"
+  ],
+  "baseline": {}
+}

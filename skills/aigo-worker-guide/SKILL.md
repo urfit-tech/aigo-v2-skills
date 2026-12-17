@@ -6,9 +6,28 @@ description: >-
   Queues、Workflows、Cron、Rate Limit、Shared Cache、Service RPC、多 Worker 群組、Tail、Workers AI、
   Hyperdrive、Email、Browser、Sandbox 與資料遷移）。當使用者在 aigo-rs 開發、設定、除錯或查詢
   Worker 功能時啟用此技能。
+metadata:
+  version: "0.2.0"
 ---
 
 # `aigo-rs` Worker 功能清單與使用指南
+
+<!-- aigo-skills:shared:begin -->
+> **技能版本 0.2.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+>
+> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
+> 2. **確認用對技能**：需求符合下列任一列時改用該技能。
+>
+>    | 要做的事 | 技能 |
+>    | --- | --- |
+>    | 用 CLI 與 kubectl 維運運作中的叢集：診斷、部署、通道、Catalog 匯出套用 | `aigo` |
+>    | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO | `aigo-install` |
+>    | 查 aigo 指令、旗標與執行前的安全守則 | `aigo-cli` |
+>    | 決定用 Worker、Container Service、Catalog 範本或 Blueprint | `aigo-worker-vs-service` |
+>    | 把舊版 AI-GO Custom App 遷移到 Worker | `aigo-custom-app-migration` |
+>    | 把疑似平台缺陷或文件缺口回報給 AI GO 開發團隊 | `aigo-issue-report` |
+> 3. **疑似平台問題**：不要自行開 GitHub issue，改用 `aigo-issue-report`。
+<!-- aigo-skills:shared:end -->
 
 `aigo-rs` 提供相容 Cloudflare Workers 與 `wrangler.toml` / `wrangler.jsonc` 的開發體驗，底層在常駐的 **Node.js 22.16+（建議 22.19+ 或 24 LTS）+ WebAssembly** 容器（OpenOrange `f57c807` 相容層）執行，並由平台內建的 Rust 資料面（`aigo-gateway` + `aigo-worker-host`）直接提供所有有狀態 Bindings。
 

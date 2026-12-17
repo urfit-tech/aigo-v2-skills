@@ -5,9 +5,28 @@ description: >-
   Data Center 資料表參照 + Custom Objects + Crons + Storage + Egress + Custom App Auth）
   遷移至 aigo-rs Worker。當使用者要求搬遷、改寫或相容執行舊版 AI-GO Custom App / Builder App
   到 aigo-rs Worker 時啟用此技能。
+metadata:
+  version: "0.2.0"
 ---
 
 # 從 AI-GO Custom App 遷移至 `aigo-rs` Worker
+
+<!-- aigo-skills:shared:begin -->
+> **技能版本 0.2.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+>
+> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
+> 2. **確認用對技能**：需求符合下列任一列時改用該技能。
+>
+>    | 要做的事 | 技能 |
+>    | --- | --- |
+>    | 用 CLI 與 kubectl 維運運作中的叢集：診斷、部署、通道、Catalog 匯出套用 | `aigo` |
+>    | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO | `aigo-install` |
+>    | 查 aigo 指令、旗標與執行前的安全守則 | `aigo-cli` |
+>    | 開發、設定或除錯 Worker 與 Bindings | `aigo-worker-guide` |
+>    | 決定用 Worker、Container Service、Catalog 範本或 Blueprint | `aigo-worker-vs-service` |
+>    | 把疑似平台缺陷或文件缺口回報給 AI GO 開發團隊 | `aigo-issue-report` |
+> 3. **疑似平台問題**：不要自行開 GitHub issue，改用 `aigo-issue-report`。
+<!-- aigo-skills:shared:end -->
 
 本技能指導如何將舊版 AI-GO 平台的 **Custom App**（程式碼模型為 `CustomApp`，舊版後期介面稱「Builder App」）完整遷移至 `aigo-rs` 的 **Worker** 執行環境。
 

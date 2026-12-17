@@ -1,0 +1,12 @@
+# Codex CLI SessionStart hook：在技能載入前先做更新檢查。
+# 把 <SKILLS_DIR> 換成本機路徑（說明同 claude-code.settings.example.json），
+# 再合併進 ~/.codex/config.toml 或 <repo>/.codex/config.toml。
+# 下面的指令預設寫 python（Windows）；macOS 與 Linux 改成 python3。
+
+[[hooks.SessionStart]]
+matcher = "startup|resume"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "python \"<SKILLS_DIR>/scripts/check_update.py\""
+timeout = 120

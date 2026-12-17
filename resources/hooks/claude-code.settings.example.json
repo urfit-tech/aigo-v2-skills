@@ -1,0 +1,24 @@
+{
+  "_comment": [
+    "Claude Code SessionStart hook：在技能載入前先做更新檢查，新版當回合就生效。",
+    "把 <SKILLS_DIR> 換成本機路徑：整個 repo 的 clone 用 <repo>/scripts/check_update.py，",
+    "單獨安裝的技能用任一個技能目錄下的 scripts/check_update.py（例：~/.claude/skills/aigo-cli/scripts/check_update.py）。",
+    "再把 hooks 區塊合併進 ~/.claude/settings.json 或 <專案>/.claude/settings.json。",
+    "下面的指令預設寫 python（Windows）；macOS 與 Linux 改成 python3。",
+    "已是最新版時腳本沒有輸出；連不到 GitHub 時只印一行說明沒有檢查到。timeout 設 120 是因為同步要下載壓縮檔或 git pull。"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<SKILLS_DIR>/scripts/check_update.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
