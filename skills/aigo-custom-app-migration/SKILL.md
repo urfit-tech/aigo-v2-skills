@@ -6,13 +6,13 @@ description: >-
   遷移至 aigo-rs Worker。當使用者要求搬遷、改寫或相容執行舊版 AI-GO Custom App / Builder App
   到 aigo-rs Worker 時啟用此技能。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # 從 AI-GO Custom App 遷移至 `aigo-rs` Worker
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.4.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
@@ -129,6 +129,7 @@ metadata:
     database = "tenant-data"
     ```
     在 Worker 內以 `const rows = await env.DB.query("SELECT id, name FROM customers WHERE id = $1", [id]);` 查詢（回傳資料列陣列）。
+  - **查詢結果有上限**：受管 PostgreSQL 單次查詢最多回 10,000 列、8 MiB，超過整個查詢失敗。舊 App 若一次讀很多列，或每列帶長文字欄位，搬過來後會在上線時才出錯；盤點時把這類查詢找出來，改成只選需要的欄位並縮小分頁（細節見 `aigo-worker-guide` 的 Bindings 參考第 3 節）。
   - **單一應用獨立資料**：無跨應用共用需求時，亦可改用 `[[d1_databases]]`（SQLite + S3 WAL）搭配 `aigo d1 migrations apply`。
 - **必須在 Worker 內補回欄位與讀寫權限檢查**：
   - 舊平台的 `/proxy`、`/data-center` 與 `ctx.db` 由中央後端強制檢查 `app_data_references`；在 `aigo-rs` 中，`env.DB` 對該專案資料庫具備完整 SQL 權限。

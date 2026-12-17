@@ -7,13 +7,13 @@ description: >-
   （logs、connect）、Catalog 範本與元件匯出（templates、components）及自架安裝（install、boot）。
   當使用者要求使用 aigo CLI 執行開發、部署、查詢、排錯或叢集操作時啟用此技能。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.4.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
@@ -54,15 +54,18 @@ metadata:
 
 ## 2. 認證、環境檢查與本機主控台
 
+指令失敗時先查 [`references/errors-and-next-steps.md`](./references/errors-and-next-steps.md)，不要直接重試。
+
 先以唯讀命令確認 CLI 版本、登入身分與環境健康狀態。電腦上還沒有 CLI、還沒登入，或不確定部署是哪一種模式時，先走 `aigo-getting-started`。
 
 > **線上託管的租戶沒有 kubeconfig**：`aigo doctor` 不要帶 `--context`（帶了會在 Kubeconfig 這一項失敗）。
-> 叢集相關的檢查會顯示略過，這是正常的。下面帶 `--context prod` 的寫法只適用自管的叢集。
+> 叢集相關的檢查會顯示略過，這是正常的。
 
 ```sh
 aigo --version
 aigo --api-url https://console.example.com auth whoami
-aigo --api-url https://console.example.com doctor --context prod --output json
+aigo --api-url https://console.example.com doctor --output json                  # 線上託管
+aigo --api-url https://console.example.com doctor --context prod --output json   # 自管的叢集
 ```
 
 - **一般登入**（憑證以 `0600` 權限儲存於本機）：
@@ -140,6 +143,14 @@ aigo deploy --project edge -c gateway/wrangler.toml -c auth/wrangler.jsonc
 # 僅匯出本機獨立 Docker 建置目錄（不接觸控制面）
 aigo deploy --dry-run --outdir ./docker-out -c wrangler.toml
 ```
+
+部署 Worker 時實測到的行為（2026-12-17，正式環境的線上託管租戶）：
+
+- 沒有給 `--route-host` 就**沒有對外網址**：只會建立工作負載本身，要對外提供服務得指定網域。
+- 內容沒有變動時再部署一次，`changes` 是空的，平台不做任何事。
+- 改了程式後再部署，CLI 會印 `Warning: restart needed for workloads`，但新版約 5 秒後就自動上線，**不需要另外重啟**。
+- **CLI 沒有刪除工作負載的指令，也沒有列出專案名稱的指令**。要刪除請使用者到主控台操作；專案名稱請使用者從主控台確認。
+- 本機打包與 `aigo dev` 需要 Node.js 22.16 以上。
 
 ### 4.2 部署 Container Service
 
@@ -255,4 +266,5 @@ aigo bootstrap --email admin@example.com --tenant-name acme --save
 
 - **若要撰寫非互動式 CI Worker 型別檢核、離線打包檢查、部署與日誌驗收腳本**：讀取 [`./examples/ci-worker-deploy.sh`](./examples/ci-worker-deploy.sh)。
 - **若要執行 Catalog v3 範本單次匯出、`kubectl diff/apply --server-side --field-manager aigo-catalog` 與人工確認流程**：讀取 [`./examples/catalog-template-rollout.sh`](./examples/catalog-template-rollout.sh)。
+- **指令失敗、不確定下一步時**：讀取 [`./references/errors-and-next-steps.md`](./references/errors-and-next-steps.md)。裡面只收實際重現過的訊息，以及查不到時的處理通則。
 - **需要查詢全域環境變數、各個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。

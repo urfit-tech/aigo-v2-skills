@@ -66,6 +66,16 @@
 `scripts/check_update.py` 會讀它。兩個 repo 的資料夾要放在同一層，且本 repo 的資料夾名稱要是
 `aigo-v2-skills`，`sync-cli-skills.sh` 才找得到。
 
+## repo 是 SHA-256 物件格式
+
+`git rev-parse --show-object-format` 回 `sha256`。會受影響的地方：
+
+- `actions/checkout@v4` 以 SHA-1 初始化再抓取，對本 repo 會失敗（`mismatched algorithms: client sha1; server sha256`）。
+  新增 workflow 時照 `.github/workflows/checks.yml` 的做法自己抓：`git init --object-format=sha256` 之後 `git fetch` 指定的 ref。
+- commit 與 tree 的雜湊是 64 個字元。寫腳本或文件時不要假設 40 個字元。
+- 其他只支援 SHA-1 的工具（部分 git 用戶端、mirror、第三方服務）可能不相容，還沒有逐一盤點；接新工具前先試。
+  已知可用：GitHub 的 PR 與 squash merge、`gh`、`npx skills add`、本 repo 的更新檢查（走壓縮檔，不靠 git）。
+
 ## 問題回報
 
 疑似平台缺陷與文件缺口都走 `aigo-issue-report`，不在本 repo 開 issue。

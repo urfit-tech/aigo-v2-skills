@@ -33,6 +33,13 @@ mkdir -p .agents/skills
 ln -s /path/to/aigo-v2-skills/skills/* .agents/skills/
 ```
 
+**Windows**：Git 預設不建立符號連結，直接 clone 之後 `.agents/skills/` 底下每一項會變成只有一行路徑的文字檔，agent 讀不到技能；
+上面的 `ln -s` 也不能直接用。兩種做法擇一（2026-12-17 實測）：
+
+- 用第 1 種方式安裝：`npx skills add urfit-tech/aigo-v2-skills --copy`。不經過符號連結，不受影響。
+- clone 時開啟符號連結：`git clone -c core.symlinks=true https://github.com/urfit-tech/aigo-v2-skills.git`。
+  這需要 Windows 的開發人員模式，或用系統管理員身分執行。
+
 ### 3. Antigravity 全域 Plugin 掛載
 
 ```sh

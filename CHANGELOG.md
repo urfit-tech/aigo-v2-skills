@@ -3,6 +3,52 @@
 每個版本一段，最新的在最上面。寫改了什麼、依據是什麼、實際驗證了什麼、還沒驗證什麼。
 版本號以根目錄 `VERSION` 為準，改版流程見 `AGENTS.md`。
 
+## 0.4.0
+
+把幾張 issue 裡已經能用實測或原始碼確認的部分落進技能。沒有確認過的不收，各張還缺什麼寫在該 issue。
+
+- 新增 `skills/aigo-cli/references/errors-and-next-steps.md`（issue 14、15 的一部分）：
+  「看到什麼訊息，下一步做什麼」對照表，加上四條處理與說明的通則。
+  **只收 2026-12-17 實際重現過的訊息**；issue 14 的初稿裡沒有重現的各列沒有收，改成第 7 節的通則式說明。
+  初稿與實際不同、已照實際修正的地方：沒登入與 token 無效是兩種不同的 401 文字；
+  `aigo types` 找不到設定檔時只顯示系統的原始錯誤；下載 CLI 失敗的原因是下載檔沒有公開，不是網路。
+  「登入過多個部署」那一列在測試用的 CLI 上不會出現，沒有收。
+- 受管 PostgreSQL 的查詢結果上限寫進 Bindings 參考第 3 節、Worker 指引的 Binding 對照表與 Custom App 遷移指引（issue 19）：
+  單次查詢最多 10,000 列、8 MiB，超過整個查詢失敗，附兩則錯誤訊息的原文。
+- `aigo-cli` 第 4.1 節補上部署 Worker 實測到的行為：沒給 `--route-host` 就沒有對外網址；內容沒變時再部署是零變更；
+  改了程式再部署會印 `restart needed` 的警告但新版會自動上線；CLI 沒有刪除工作負載與列出專案名稱的指令。
+  第 2 節的範例把線上託管與自管的 `aigo doctor` 分開寫。
+- `aigo-getting-started`：Node.js 的說明改成實測結果；WSL 的專案不要放 `/tmp`。
+- `AGENTS.md` 加「repo 是 SHA-256 物件格式」一節（issue 11）。
+- `README.md` 加 Windows 的 clone 說明（issue 1 的一部分）：預設 clone 讀不到技能，改用 `npx skills add --copy` 或 `core.symlinks=true`。
+
+驗證（2026-12-17）：
+
+- 錯誤對照表第 1 到 6 節的每一列（標明「依原始碼」的那一列除外），都用 CLI 0.1.0 在正式環境的線上託管租戶或本機實際重現，
+  訊息文字照實際輸出抄錄。重現時只用唯讀或本機的指令。
+- issue 19：上限與兩則訊息對照 aigo-v2 `d3f784e` 的 `postgres_bindings.rs`（`MAX_PG_PROXY_RESULT_ROWS`、`MAX_PG_PROXY_RESULT_BYTES`）；
+  實際觸發的紀錄是 issue 裡 2026-12-15 的測試，本版沒有重測。
+- issue 11：`git rev-parse --show-object-format` 回 `sha256`。
+- issue 1：在 Windows 重現（`core.symlinks=false` 時 `.agents/skills/aigo` 是一行文字）；`git clone -c core.symlinks=true` 後連結正常。
+- issue 5：四個 Worker 範例在 WSL（Ubuntu 24.04、Node.js 22.24.0）都通過 `aigo types`、`aigo doctor -c`（`bundle.status` 為 `ok`）
+  與 `aigo dev`（兩秒內就緒，頁面與 API 有回應）。全端範例另外測了 D1 的 migration 與寫入讀回、`aigo deploy --dry-run` 的本機匯出。
+  兩支範例腳本通過 `bash -n`。
+- 部署：在正式環境租戶的沙盒專案部署一個沒有綁任何資源的 Worker，做了首次部署、原樣再部署、改程式再部署三種，
+  用啟動時印出的版本標記確認新版自動上線；測完用變更計畫刪除，核對計畫只含該 Worker 的 4 個物件後才套用，租戶的資源數回到原值。
+- 兩個不帶背景的 agent 對同樣三個錯誤輸出各作答一次，一個只有 0.3.0 的技能、一個有本版的對照表：
+  沒有對照表的把「沒登入」猜成登入過期、說通行密鑰確認時瀏覽器會自動開啟；有對照表的兩題都照實際行為回答。
+  它指出的三處（登入指令與本文不一致、確認流程怎麼把代碼交給使用者、本文的範例自己帶了 `--context`）已修正。
+- `python -m unittest discover -s tests`、`scripts/check_docs.py`、`scripts/sync_shared.py --check` 通過；`scripts/check_cli_refs.py` 對 aigo-v2 `d3f784e` 通過。
+
+還沒驗證：
+
+- 範例裡沒有測到的部分：Pyodide 相容層實際執行 Python、受管 PostgreSQL 的綁定查詢、Durable Object 的 WebSocket、佇列消費端呼叫 AI。
+  範例沒有自動檢查，之後 CLI 改版仍可能失效（issue 5 維持開啟）。
+- 帶 `--route-host` 的部署、Container Service、Compose、Blueprint 的套用。
+- 對照表第 7 節列的狀況：權限不足、方案與額度、部署失敗、5xx、打包錯誤、kubectl、自管安裝。
+- 術語表與用詞統一（issue 15）沒有做：主控台的繁體中文介面同時出現「通行金鑰」與「通行密鑰」，
+  Worker 顯示為「背景工作」，要先決定以哪個為準。技能目前一律寫「通行密鑰」與 Worker。
+
 ## 0.3.0
 
 新增起手流程的技能 `aigo-getting-started`，並讓既有技能分得出線上託管與自管。

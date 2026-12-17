@@ -104,6 +104,12 @@ const rows = await env.PG.query(
 ```
 
 - `env.PG.query(sql, params)` 以 `$1, $2...` 傳遞參數，直接回傳資料列陣列（`Array<Record<string, unknown>>`）。
+- **上限**：單次查詢的結果最多 **10,000 列**、**8 MiB**，超過任何一個就整個查詢失敗（HTTP 400），不會回傳部分結果：
+  - `database query exceeded maximum row limit (10000); add LIMIT to your query`
+  - `database query exceeded maximum payload size (8388608 bytes); narrow columns or add LIMIT`
+- 有長文字欄位（逐字稿、摘要、文件內容）的資料表，會先碰到 8 MiB 而不是列數：一個中文字佔 3 bytes，8 MiB 大約是 280 萬個中文字。
+  清單頁只選需要的欄位，長文字留到讀單筆時再取；分頁的大小依資料量決定，不要沿用固定的每頁列數。
+- 這個錯誤要在 Worker 裡接住並回給前端可以理解的訊息，否則畫面上只會看到一般的讀取失敗。
 
 ---
 

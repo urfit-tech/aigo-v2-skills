@@ -5,12 +5,12 @@ description: >-
   BDD 格式、使用者同意後才送出，並追蹤開發團隊的回覆。當 aigo CLI、控制面、Worker 執行環境
   的行為與技能文件明文不符，或遇到查不到成因的 5xx 與硬阻斷時啟用此技能。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 # AI GO v2 平台問題回報
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.4.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。

@@ -6,13 +6,13 @@ description: >-
   使用者剛開通或剛從舊版 AI GO 升級、電腦上還沒有可用的 aigo CLI 或登入狀態、
   或 aigo login 失敗時啟用此技能。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # 第一次使用 AI GO v2
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.4.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
@@ -79,7 +79,7 @@ curl -s <租戶網址>/api/v1/system/mode
 | 作業系統 | 做法 |
 | --- | --- |
 | Linux（x86_64、arm64）、Apple Silicon 的 macOS | 直接使用 |
-| Windows | 沒有 Windows 版，走 WSL。先看 `wsl --status`：正常的話，後面每一個 `aigo` 指令都在 WSL 裡執行，專案也放在 WSL 裡（例如 `~/projects`）。沒有 WSL 時，啟用它需要系統管理員權限，通常要重新開機，`wsl --install` 由**本人**執行 |
+| Windows | 沒有 Windows 版，走 WSL。先看 `wsl --status`：正常的話，後面每一個 `aigo` 指令都在 WSL 裡執行，專案也放在 WSL 的家目錄底下（例如 `~/projects`）。不要放在 `/tmp`：WSL 停止後裡面的東西會消失。沒有 WSL 時，啟用它需要系統管理員權限，通常要重新開機，`wsl --install` 由**本人**執行 |
 | Intel 的 macOS | 不支援，停下來告知 |
 
 現有的專案放在 Windows 這一側時，先問使用者要不要複製一份到 WSL 裡；直接在 `/mnt/c` 底下執行沒有實測過。
@@ -87,8 +87,8 @@ curl -s <租戶網址>/api/v1/system/mode
 本機開發與部署 Worker 另外需要 **Node.js 22.16 以上**在 `PATH` 上。用 `node --version` 確認（Windows 在 WSL 裡查）；
 沒有或版本太舊時先說明需要它，要不要安裝、怎麼安裝由使用者決定。只做登入與查看時可以先跳過：
 
-- `aigo doctor -c wrangler.toml` 實測需要，沒有時回 `Node.js 22.16+ binary ('node') not found in PATH or standard locations`。
-- `aigo dev` 與 Worker 的部署依原始碼也需要，沒有實測。
+- 沒有 Node.js 時，`aigo doctor -c wrangler.toml` 回 `Node.js 22.16+ binary ('node') not found in PATH or standard locations`。
+- 裝了 Node.js 22 之後，`aigo doctor -c`、`aigo dev` 與 Worker 的部署都實測可用。
 - 登入、`aigo types`、查看日誌與帳務不需要。
 
 ## 3. 取得 CLI
@@ -214,3 +214,5 @@ CLI 沒有列出專案名稱的指令，`aigo doctor` 只顯示數量。專案�
 - 需要啟用 WSL、安裝 Node.js 或安裝 CLI：先說明要做什麼，同意後才做。
 - CLI 裝不到（第 4 節仍然照做）、帳號沒有密碼而且找不到第二位管理員：這些不是在這台電腦上能解決的，說明狀況後請使用者聯絡 AI GO 團隊。
 - 任何要經手密碼、token 或重設連結的要求：說明這些必須由本人處理。
+
+本技能沒有寫到的錯誤訊息，查 `aigo-cli` 技能的錯誤對照表（`references/errors-and-next-steps.md`）。

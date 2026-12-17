@@ -7,13 +7,13 @@ description: >-
   Hyperdrive、Email、Browser、Sandbox 與資料遷移）。當使用者在 aigo-rs 開發、設定、除錯或查詢
   Worker 功能時啟用此技能。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # `aigo-rs` Worker 功能清單與使用指南
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.4.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`；路徑相對於本技能的目錄，不是目前的工作目錄）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
@@ -61,7 +61,7 @@ metadata:
 | --- | --- | --- |
 | **KV** | `[[kv_namespaces]]` | 支援 `get`（文字/JSON/ArrayBuffer/Stream 及批次陣列讀取）、`put`（`expiration` / `expirationTtl` / `metadata`）、`delete`、`list`（`prefix` / `limit` / `cursor`）。單筆 key + metadata + value 合計 **< 128 MiB**。 |
 | **D1 (SQLite)** | `[[d1_databases]]` | SQLite + S3 WAL；支援 `prepare().bind().first()/all()/raw()/run()`、`batch()`、`exec()`。單次 RPC JSON 請求 **≤ 128 MiB**；搭配 `aigo d1 execute` 與 `aigo d1 migrations list/apply`。 |
-| **Managed PostgreSQL** | `[[databases]]` | `aigo-rs` 原生擴充，直接綁定同專案的受管 PostgreSQL：`await env.DB.query("SELECT * FROM users WHERE id = $1", [id])`，回傳資料列物件陣列。 |
+| **Managed PostgreSQL** | `[[databases]]` | `aigo-rs` 原生擴充，直接綁定同專案的受管 PostgreSQL：`await env.DB.query("SELECT * FROM users WHERE id = $1", [id])`，回傳資料列物件陣列。單次查詢結果上限 10,000 列、8 MiB，超過整個查詢失敗。 |
 | **R2 物件儲存** | `[[r2_buckets]]` | 支援 `get`、`head`、`put`、`delete`、`list`、`createMultipartUpload`、範圍讀取與 `onlyIf` 跨 runner 原子條件寫入。原生自動 8 MiB 分塊，單次上傳或單一分段上限 **5 GiB - 5 MiB**；亦可透過 `ORANGE_R2_<BUCKET>_S3_*` 改接外部 S3。 |
 | **Durable Objects** | `[durable_objects]` + `[[migrations]]` | 繼承 `cloudflare:workers` 的 `DurableObject`。單一持有者 10 秒租約；提供按需分頁載入的 SQLite (`ctx.storage.sql`)、KV、transaction、`setAlarm()`/`alarm()`、RPC 方法、`ctx.facets` 子物件、`ctx.acceptWebSocket()` 跨副本休眠喚醒（單物件連線資料上限 512 KiB、單頁/快照 RPC 上限 2 MiB），以及 `env.NS.orange.fork()` 整個物件複製。 |
 

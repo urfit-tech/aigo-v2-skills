@@ -9,6 +9,7 @@
 | `skills/aigo/SKILL.md` | aigo | 用 CLI 與 kubectl 維運叢集的流程與停下來問的條件 | 技能觸發時 |
 | `skills/aigo-install/SKILL.md` | aigo-install | 安裝 AI-GO 的流程與必須由使用者決定的事 | 技能觸發時 |
 | `skills/aigo-cli/SKILL.md` | aigo-cli | CLI 的安全守則與各類操作流程 | 技能觸發時 |
+| `skills/aigo-cli/references/errors-and-next-steps.md` | aigo-cli | 實際重現過的錯誤訊息與下一步，以及對使用者說明的通則 | 指令失敗、不確定下一步時 |
 | `skills/aigo-cli/references/command-reference.md` | aigo-cli | 全部指令與旗標的對照表 | 要確認某個指令的旗標或是否唯讀時 |
 | `skills/aigo-cli/examples/ci-worker-deploy.sh` | aigo-cli | CI 裡部署 Worker 的腳本範本 | 要寫 CI 部署腳本時 |
 | `skills/aigo-cli/examples/catalog-template-rollout.sh` | aigo-cli | 匯出並套用 Catalog 範本的腳本範本 | 要用腳本套用 Catalog 範本時 |
