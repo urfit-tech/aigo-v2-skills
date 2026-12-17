@@ -1,5 +1,9 @@
 # 變更紀錄
 
+## 0.5.3
+
+- 新增 Container Service 的 GitHub Actions 範例：用 `aigo up` 上傳原始碼，由平台建置與部署，等建置成功並完成部署才算通過。
+
 ## 0.5.2
 
 - Windows x64 可在禁止執行腳本的 PowerShell 中直接下載並核對 CLI，保留舊版和原有 PATH。
