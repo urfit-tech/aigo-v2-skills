@@ -2,7 +2,7 @@
 name: aigo-cli
 description: >-
   查詢 AI-GO v2 的 aigo CLI 指令與旗標，或用 CLI 登入、在本機測試 Worker、
-  管理 D1、部署服務及查閱日誌。適用於需要具體命令、確認寫入影響或排解 CLI 錯誤時。
+  查詢專案、管理 D1、部署或移除工作負載及查閱日誌。適用於需要具體命令、確認寫入影響或排解 CLI 錯誤時。
 ---
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
@@ -44,6 +44,7 @@ aigo auth whoami
   ```sh
   aigo login --email dev@example.com
   ```
+- **查詢專案**時，執行 `aigo projects list --json`，用 `id` 填入 `--project`。`display_name` 是選填的顯示名稱。若有多個可能的目標，列出選項請使用者確認。
 - **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
 - **自管叢集**（`self_hosted`）需要檢查 Kubernetes 時才指定已確認的 context。
   ```sh
@@ -161,6 +162,16 @@ aigo ports list --project shop
 aigo ports open --project shop --service game-srv --port 25565 --protocol tcp --step-up
 aigo ports close --project shop --service game-srv --port 25565 --protocol tcp --step-up
 ```
+
+### 4.5 移除單一工作負載
+
+核對專案 ID、種類和實際部署名稱，先預覽影響。
+
+```sh
+aigo delete worker edge --project shop
+```
+
+向使用者說明變更、受影響的路由、警告及風險。取得明確同意後，才在同一指令加上 `--apply` 重新規劃並套用。刪除資料庫可能造成資料遺失。
 
 ---
 

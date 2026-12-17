@@ -1,6 +1,6 @@
 ---
 name: aigo
-description: Operate AI-GO with the aigo CLI and kubectl. Use for cluster diagnostics, service deployments, tunnels, and applying exported catalog templates or infrastructure components.
+description: Operate AI-GO with the aigo CLI and kubectl. Use for project discovery, workload deployment and removal, cluster diagnostics, tunnels, and applying exported catalog templates or infrastructure components.
 ---
 
 # AI-GO Operations
@@ -9,7 +9,7 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
 
 ## Before anything
 
-1. Confirm the control plane origin and project. Replace the example URL and export it for the whole operation, including login, deployment and logs. Repeat in every new shell or CI job. A single `--api-url` flag only affects that invocation.
+1. Confirm the control plane origin. Replace the example URL and export it for the whole operation, including login, deployment and logs. Repeat in every new shell or CI job. A single `--api-url` flag only affects that invocation.
 
    ```sh
    export AIGO_API_URL='https://team.example.com'
@@ -38,9 +38,10 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
 
 ## Reading and diagnostics
 
-Read freely with read-only commands before proposing changes:
+Run `aigo projects list` to find visible projects. Use the first column as `--project`. With `--json`, use `id` and show the optional `display_name` to help identify the project. Ask if the intended project is unclear.
 
 ```sh
+aigo projects list --json
 aigo logs --project shop --service api --tail 100 --timestamps
 aigo logs --project shop --service api --follow
 aigo ports list --project shop
@@ -90,6 +91,16 @@ Use `aigo dev -c wrangler.toml` for local development. To inspect a project's cu
   ```
 
 After deployment, check `aigo logs` and use the diagnostics appropriate to the deployment mode.
+
+## Remove one workload
+
+Confirm the project ID, kind and deployed name. Preview the deletion without applying it.
+
+```sh
+aigo delete worker edge --project shop
+```
+
+Show the changes, affected routes, warnings and risk. Stop for explicit approval. Only then repeat the command with `--apply` to create and apply a fresh plan. The other kinds are `service`, `database` and `cron_job`. Deleting a database can cause data loss.
 
 ## Exporting and applying catalog templates and components on self-hosted clusters
 

@@ -138,11 +138,13 @@ export AIGO_API_URL='https://team.example.com'
 aigo auth whoami
 ```
 
-核對 `tenant_id`、`principal_id`、`roles` 和 `--project`，不符就停止。確認公開網域、是否啟用 `--access-gated` 和專案已存在的 Secret 鍵名。說明打包結果與部署影響，取得明確同意後才執行。
+核對 `tenant_id`、`principal_id` 和 `roles`，不符就停止。用 `aigo projects list --json` 查詢可見專案，將確認過的 `id` 填入 `--project`。確認公開網域、是否啟用 `--access-gated` 和專案已存在的 Secret 鍵名。說明打包結果與部署影響，取得明確同意後才執行。
 
 ```sh
 aigo deploy --project shop -c wrangler.toml --route-host shop.example.com --secret STRIPE_KEY
 ```
+
+如需移除 Worker，以實際部署名稱取代 `edge`，先執行 `aigo delete worker edge --project shop` 預覽。說明會刪除的資源、受影響的路由及風險，取得明確同意後才在原指令加上 `--apply`。
 
 ---
 

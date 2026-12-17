@@ -43,10 +43,12 @@
 | `aigo migrate d1` | `<DATABASE>` `(--file <SQL> \| --cloudflare \| --prepare \| --url <ORIGIN> [--cloudflare] [--recover])` `[-c ...]` `[-e ...]` `[--cwd <DIR>]` `[--local \| --remote]` `[--dry-run]` `[--json]` | 離線匯入 SQL / Cloudflare D1，或凍結寫入並線上切換至目標 Worker |
 | `aigo migrate backfill` | `[BINDING]` `[--file <JSONL>]` `[--url <DEST>]` `[--concurrency 8]` `[-c ...]` `[-e ...]` `[--cwd <DIR>]` `[--local \| --remote]` `[--dry-run]` `[--json]` | 從 JSONL 離線匯入 SQLite Durable Objects，或掃描並喚醒遠端物件 |
 
-### 部署、Git 與連接埠管理
+### 專案、部署、Git 與連接埠管理
 
 | 命令 | 主要參數 | 互斥與注意事項 |
 | --- | --- | --- |
+| `aigo projects list` | `[--json]` | **唯讀**。列出可見專案。將第一欄或 JSON 的 `id` 填入 `--project`。 |
+| `aigo delete` | `<KIND> <NAME> --project <P> [--apply]` | `worker`、`service`、`database` 或 `cron_job`。預設只預覽，取得明確同意後加上 `--apply` 才會重新規劃並刪除。 |
 | `aigo deploy`（Worker 模式） | `--project <P>` `[-c wrangler.toml...]` `[--env <E>]` `[--replicas <N>]` `[--route-host <HOST>]` `[--access-gated]` `[--bundle \| --no-bundle]` `[--secret <KEY_NAME>...]` | **立即 plan + apply**。不可傳 `--image`；重複 `-c` 多 Worker 時不可用 `--env` 或 `--no-bundle` |
 | `aigo deploy --dry-run` | `--dry-run` `[--outdir .aigo/deploy]` `[-c wrangler.toml...]` `[--env <E>]` `[--port 8080]` `[--secret <KEY_NAME>...]` | **純本機匯出 Worker Docker 目錄**。免 `--project`；與 `--service`、`--compose`、`--blueprint`、`--export-blueprint`、`--git-*` 互斥 |
 | `aigo deploy`（Service 模式） | `--project <P>` `--service <SVC>` `[--image <IMG>]` `[--port 8080]` `[--replicas <N>]` `[--route-host <HOST>]` `[--access-gated]` `[--secret <KEY_NAME>...]` `[--git-url <URL>]` `[--git-revision <REV>]` `[--build-backend railpack\|buildkit\|agent]` `[--dockerfile <PATH>]` | **立即 plan + apply**。省略 `--replicas` 重新部署時保留現有副本數 |
