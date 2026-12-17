@@ -77,5 +77,5 @@ jobs:
             esac
             sleep 10
           done
-          echo "build still $status after 15 minutes"
+          echo "build still ${status:-not listed} after 15 minutes"
           exit 1
