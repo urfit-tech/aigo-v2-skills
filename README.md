@@ -1,95 +1,60 @@
-# aigo-v2-skills
+# AI-GO v2 技能庫
 
-面向 AI Coding Agents（Antigravity、Claude Code、Codex、Cursor 等）的 `aigo-rs` 專用技能庫，涵蓋舊版 AI-GO 應用搬遷、Worker 開發、工作負載選型與 `aigo` CLI 操作。
+讓 Claude Code、Codex、Cursor 和 Antigravity 等 AI 助手使用 AI-GO v2（`aigo-rs`）。每個技能可單獨安裝，相關範例和參考資料都放在同一個目錄。
 
-## 收錄技能
+## 選擇技能
 
-| Skill 名稱 | 路徑 | 用途與觸發時機 |
+| 想做的事 | 技能 | 可以這樣問 |
 | --- | --- | --- |
-| `aigo-getting-started` | [`skills/aigo-getting-started/SKILL.md`](./skills/aigo-getting-started/SKILL.md) | 第一次使用時的起手流程：確認部署與模式（線上託管或自管）、取得 CLI、確認帳號能用的登入方式、登入並核對租戶。從舊版 AI GO 升級過來也從這裡開始。 |
-| `aigo` | [`skills/aigo/SKILL.md`](./skills/aigo/SKILL.md) | 用 CLI 和 kubectl 診斷叢集、部署服務、管理通道、匯出及套用 Catalog 範本。 |
-| `aigo-install` | [`skills/aigo-install/SKILL.md`](./skills/aigo-install/SKILL.md) | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO，預覽安裝內容並驗證叢集。 |
-| `aigo-custom-app-migration` | [`skills/aigo-custom-app-migration/SKILL.md`](./skills/aigo-custom-app-migration/SKILL.md) | 將舊版 AI-GO Custom App（Builder App：React SPA + Python Actions + Data Center / Custom Objects / Storage / Crons / Egress）遷移至 `aigo-rs` Worker，涵蓋原生重構與 Pyodide 相容層兩種路徑。 |
-| `aigo-worker-guide` | [`skills/aigo-worker-guide/SKILL.md`](./skills/aigo-worker-guide/SKILL.md) | `aigo-rs` Worker 執行環境與完整功能清單：`wrangler.toml` / `wrangler.jsonc` 設定、KV / D1 / Managed PostgreSQL / R2 / Durable Objects / Queues / Workflows / Cron / Assets / Service RPC / AI / Sandbox 用法與限制。 |
-| `aigo-worker-vs-service` | [`skills/aigo-worker-vs-service/SKILL.md`](./skills/aigo-worker-vs-service/SKILL.md) | 在 `aigo-rs` 中決定採用 Worker、Container Service、Catalog 範本或混合 Blueprint (`aigo.toml`) 架構的評估準則與對照表。 |
-| `aigo-cli` | [`skills/aigo-cli/SKILL.md`](./skills/aigo-cli/SKILL.md) | 安全操作 `aigo` CLI 的完整流程：登入與 AAL3 驗證、本機 `dev` / `types` / `d1` / `migrate`、`deploy` / `up` 變更守則、日誌與通道診斷、Catalog 匯出與自架安裝。 |
+| 第一次使用或從舊版升級 | [`aigo-getting-started`](./skills/aigo-getting-started/SKILL.md) | 我有租戶網址，怎麼安裝 CLI 並確認登入的是正確租戶？ |
+| 選擇部署方式 | [`aigo-worker-vs-service`](./skills/aigo-worker-vs-service/SKILL.md) | React 前端、pandas 後端和 PostgreSQL 要怎麼部署？ |
+| 開發或除錯 Worker | [`aigo-worker-guide`](./skills/aigo-worker-guide/SKILL.md) | 幫這個 Worker 加上 KV 快取，並在本機測試。 |
+| 搬遷舊版 Custom App | [`aigo-custom-app-migration`](./skills/aigo-custom-app-migration/SKILL.md) | 先盤點這個 Builder App 的 Python Actions 和資料表，再評估怎麼搬。 |
+| 查 CLI 用法、在本機開發或部署 | [`aigo-cli`](./skills/aigo-cli/SKILL.md) | 怎麼檢查 Worker 打包結果？先不要部署。 |
+| 維運既有叢集 | [`aigo`](./skills/aigo/SKILL.md) | 用 CLI 和 kubectl 查服務狀態，列出最近的部署紀錄。 |
+| 自架 AI-GO | [`aigo-install`](./skills/aigo-install/SKILL.md) | 在既有 Kubernetes 叢集安裝 AI-GO，先給我看安裝預覽。 |
 
-`aigo` 和 `aigo-install` 也是 CLI 離線說明的來源。要更新 CLI 內建的版本，請將兩個倉庫放在同一層，在 `aigo-rs` 執行 `./scripts/sync-cli-skills.sh`，再用 `aigo skills show aigo` 和 `aigo skills show aigo-install` 檢查新建置的執行檔。
+## 安裝與更新
 
-## 安裝與掛載方式
-
-### 1. `npx skills` 從 GitHub 安裝
+在目標專案執行以下指令，依提示選擇技能和助手。
 
 ```sh
-npx skills add urfit-tech/aigo-v2-skills
+npx skills add urfit-tech/aigo-v2-skills -p
 ```
 
-### 2. 本機 Clone 後掛載至專案（`.agents/skills` 或 `.claude/skills`）
+只安裝一個技能可加 `--skill aigo-worker-guide`。Windows 或無法建立符號連結的環境可加 `--copy`，直接複製技能目錄。
+
+用 [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) 檢查這個來源的更新。若顯示 `has local changes`，先保存自己的修改。
 
 ```sh
-git clone https://github.com/urfit-tech/aigo-v2-skills.git
+npx skills check -p --source urfit-tech/aigo-v2-skills
+```
+
+確認要更新後，執行 `npx skills update -p --source urfit-tech/aigo-v2-skills`。全域安裝請將 `-p` 換成 `-g`。載入技能時不會自行連線檢查或改寫檔案。
+
+### 從本機副本掛載
+
+在 macOS 或 Linux 上，可從目標專案連結到本機副本。Claude Code 也可將下例的 `.agents/skills` 換成 `.claude/skills`。
+
+```sh
+git clone https://github.com/urfit-tech/aigo-v2-skills.git ../aigo-v2-skills
 mkdir -p .agents/skills
-ln -s /path/to/aigo-v2-skills/skills/* .agents/skills/
+ln -s "$PWD"/../aigo-v2-skills/skills/* .agents/skills/
 ```
 
-### 3. Antigravity 全域 Plugin 掛載
+Antigravity 全域外掛可用 `ln -s /path/to/aigo-v2-skills ~/.gemini/config/plugins/aigo-skills`。符號連結會跟著本機副本更新。透過外掛管理器安裝時，請用同一個管理器更新。
+
+## 確認 AI-GO CLI
+
+還沒有 CLI、登入失敗，或不確定自己使用線上託管或自管環境時，請先看[第一次使用 AI-GO v2](./skills/aigo-getting-started/SKILL.md)。
+
+兩代執行檔都叫 `aigo`。執行 v2 指令前，先用 `aigo skills list --json` 確認清單包含 `aigo` 和 `aigo-install`。如果不支援 `skills`，請先確認執行檔路徑，改用 v2 的完整路徑。單看 `--version` 無法辨別兩代 CLI。
+
+v2 CLI 可離線顯示建置時收錄的兩份技能，無須另外安裝技能庫。
 
 ```sh
-ln -s /path/to/aigo-v2-skills ~/.gemini/config/plugins/aigo-skills
+aigo skills show aigo
+aigo skills show aigo-install
 ```
 
-## 目錄結構
-
-```text
-aigo-v2-skills/
-├── plugin.json
-├── .agents/
-│   ├── plugins/
-│   │   └── marketplace.json
-│   └── skills/
-│       ├── aigo-getting-started -> ../../skills/aigo-getting-started
-│       ├── aigo -> ../../skills/aigo
-│       ├── aigo-install -> ../../skills/aigo-install
-│       ├── aigo-cli -> ../../skills/aigo-cli
-│       ├── aigo-custom-app-migration -> ../../skills/aigo-custom-app-migration
-│       ├── aigo-worker-guide -> ../../skills/aigo-worker-guide
-│       └── aigo-worker-vs-service -> ../../skills/aigo-worker-vs-service
-├── .claude-plugin/
-│   └── plugin.json
-├── .codex-plugin/
-│   └── plugin.json
-└── skills/
-    ├── aigo-getting-started/
-    │   └── SKILL.md
-    ├── aigo/
-    │   └── SKILL.md
-    ├── aigo-install/
-    │   └── SKILL.md
-    ├── aigo-custom-app-migration/
-    │   ├── SKILL.md
-    │   ├── examples/
-    │   │   ├── native-spa-pg/
-    │   │   └── compat-pyodide-bridge/
-    │   └── references/
-    │       └── ctx-and-routes-mapping.md
-    ├── aigo-worker-guide/
-    │   ├── SKILL.md
-    │   ├── examples/
-    │   │   ├── fullstack-d1-queues/
-    │   │   └── durable-object-realtime/
-    │   └── references/
-    │       ├── bindings-reference.md
-    │       └── runtime-and-wrangler.md
-    ├── aigo-worker-vs-service/
-    │   ├── SKILL.md
-    │   └── examples/
-    │       └── hybrid-project-blueprint/
-    │           └── aigo.toml
-    └── aigo-cli/
-        ├── SKILL.md
-        ├── examples/
-        │   ├── ci-worker-deploy.sh
-        │   └── catalog-template-rollout.sh
-        └── references/
-            └── command-reference.md
-```
+技能庫的版本與 CLI 版本各自管理。改版內容見[變更紀錄](./CHANGELOG.md)，驗證方式見[維護指南](./AGENTS.md)。

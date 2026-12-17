@@ -1,6 +1,10 @@
 # `aigo-rs` Worker Bindings 設定與 API 參考手冊
 
-本文件列出 `aigo-rs` Worker 支援的所有 Bindings 設定語法、JavaScript / TypeScript 呼叫範例與錯誤處理慣例。
+| 需求 | 設定與範例 |
+| --- | --- |
+| 儲存與狀態 | [KV](#1-kv-kv_namespaces)、[D1](#2-d1-sqlite-d1_databases)、[PostgreSQL](#3-managed-postgresql-databases)、[R2](#4-r2-物件儲存-r2_buckets)、[Durable Objects](#5-durable-objects-durable_objects--migrations) |
+| 背景工作與通訊 | [Queues](#6-queues-queues)、[Workflows](#7-workflows-workflows)、[Cron、限流與快取](#8-cron-triggers-triggersrate-limit-ratelimits-與-shared-cache)、[Service RPC 與 Tail](#9-service-bindings--rpc-services-與-tail-tail_consumers) |
+| 外部服務 | [Hyperdrive、Email、Browser 與 Sandbox](#10-workers-ai-aihyperdriveemailbrowsersandbox)、[Resend 寄信](#使用-resend-寄信)、[Workers AI](#使用-workers-ai) |
 
 ## 通用 Binding 錯誤處理
 

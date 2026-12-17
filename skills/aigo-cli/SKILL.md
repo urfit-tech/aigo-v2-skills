@@ -1,16 +1,15 @@
 ---
 name: aigo-cli
 description: >-
-  操作 aigo-rs 統一命令列工具（aigo CLI）的完整流程與安全守則：涵蓋身分驗證與 AAL3 Passkey 升階、
-  叢集與 Worker 診斷（doctor）、Worker 本機開發與型別／D1／資料遷移（dev、types、d1、migrate）、
-  部署 Worker / Container Service / Compose / Blueprint（deploy、up、git、ports）、日誌與內部通道
-  （logs、connect）、Catalog 範本與元件匯出（templates、components）及自架安裝（install、boot）。
-  當使用者要求使用 aigo CLI 執行開發、部署、查詢、排錯或叢集操作時啟用此技能。
+  查詢 AI-GO v2 的 aigo CLI 指令與旗標，或用 CLI 登入、在本機測試 Worker、
+  管理 D1、部署服務及查閱日誌。適用於需要具體命令、確認寫入影響或排解 CLI 錯誤時。
 ---
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
 
-`aigo` 是 `aigo-rs` 的單一二進位命令列工具，同時涵蓋本機 Worker 開發模擬、遠端控制面工作負載部署、內部資源安全通道，以及地端 Kubernetes 叢集安裝與目錄匯出。完整子命令與旗標字典見 [`references/command-reference.md`](./references/command-reference.md)。
+實際操作前，用 `aigo skills list --json` 確認清單包含 `aigo` 和 `aigo-install`。若不支援 `skills`，先檢查執行檔路徑，改用 v2 的完整路徑再繼續。兩代 CLI 同名，請勿只看版號就執行 `aigo update`。
+
+查旗標時先看 [CLI 速查表](./references/command-reference.md) 和本機 `aigo help`。需要用 kubectl 維運叢集時，可從 `aigo skills show aigo` 讀取流程。自架安裝則看 `aigo skills show aigo-install`。
 
 ---
 
@@ -34,14 +33,18 @@ description: >-
 
 ## 2. 認證、環境檢查與本機主控台
 
-先以唯讀命令確認 CLI 版本、登入身分與環境健康狀態。電腦上還沒有 CLI、還沒登入，或不確定部署是哪一種模式時，先走 `aigo-getting-started`。
+操作遠端專案前，先確認登入身分。還沒有 CLI、登入失敗，或不確定部署模式時，先看 `aigo-getting-started`。
 
-> **線上託管的租戶沒有 kubeconfig**：`aigo doctor` 不要帶 `--context`（帶了會在 Kubeconfig 這一項失敗）。
-> 叢集相關的檢查會顯示略過，這是正常的。下面帶 `--context prod` 的寫法只適用自管的叢集。
+線上託管的租戶不需要 kubeconfig。執行 `aigo doctor` 時省略 `--context`，叢集檢查顯示略過是正常的。只有自管叢集才指定 kubeconfig context。
 
 ```sh
 aigo --version
 aigo --api-url https://console.example.com auth whoami
+
+# 線上託管
+aigo --api-url https://console.example.com doctor --output json
+
+# 自管叢集
 aigo --api-url https://console.example.com doctor --context prod --output json
 ```
 
@@ -235,4 +238,3 @@ aigo bootstrap --email admin@example.com --tenant-name acme --save
 
 - **若要撰寫非互動式 CI Worker 型別檢核、離線打包檢查、部署與日誌驗收腳本**：讀取 [`./examples/ci-worker-deploy.sh`](./examples/ci-worker-deploy.sh)。
 - **若要執行 Catalog v3 範本單次匯出、`kubectl diff/apply --server-side --field-manager aigo-catalog` 與人工確認流程**：讀取 [`./examples/catalog-template-rollout.sh`](./examples/catalog-template-rollout.sh)。
-- **需要查詢全域環境變數、全部 19 個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。

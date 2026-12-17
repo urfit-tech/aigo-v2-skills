@@ -1,6 +1,6 @@
-# `aigo` CLI 全指令與環境變數參考手冊
+# AI-GO v2 CLI 常用指令與環境變數
 
-本手冊對齊 `aigo-cli` (`crates/aigo-cli/src/cli.rs`) 正式參數定義。
+用 `aigo skills list --json` 確認執行檔支援 v2 的內嵌技能。用 `aigo help` 查本機可用的命令，或用 `aigo help deploy` 查看特定命令的旗標。
 
 ## 1. 全域選項與常用環境變數
 
@@ -71,3 +71,4 @@
 | `aigo boot` | `[--prepare-ami]` `[--bootstrap-config /etc/aigo/bootstrap.json]` `[--dry-run]` `[--timeout-secs 300]` ... | 託管專機版（ManagedDedicated）節點開機自動化與 AMI 預備 |
 | `aigo agent-usage-manifest` | `[--namespace aigo-system]` | **唯讀**：列印叢集內 `aigo-agent` 用量服務、NetworkPolicy 與 RBAC YAML |
 | `aigo skills` | `list [--json]` / `show <NAME>` | **唯讀**：列出或輸出 `aigo` 二進位檔內嵌的官方維運技能（`aigo`、`aigo-install`） |
+| `aigo update` | `--api-url <URL>` | 以指定部署提供的版本替換目前的 CLI 執行檔。先確認目標與使用者同意。技能庫由原安裝工具更新。 |

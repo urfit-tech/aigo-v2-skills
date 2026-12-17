@@ -1,0 +1,28 @@
+# 維護 AI-GO v2 技能
+
+## 修改與驗證
+
+- 每個 `skills/<name>/` 都能單獨安裝。把用途與觸發條件寫進 `SKILL.md` 的 `description`，在需要細節的步驟連到同目錄下的 `references/` 或 `examples/`。
+- 新增或改名時，同步更新 [README](./README.md) 的選用表和 `.agents/skills/<name>` 到 `../../skills/<name>` 的相對符號連結。
+- 指令與旗標以 v2 CLI 的 `help` 為準。修改操作流程時，另跑[對應情境](./tests/scenarios.md)，記錄實際選用的技能、執行的指令和停下來確認的位置。
+
+在 repo 根目錄用 Bun 執行檢查，無須安裝套件。
+
+```sh
+bun test
+bun scripts/check-cli.ts ../aigo-rs/target/debug/aigo
+```
+
+`bun test` 檢查外掛版本、技能中繼資料、連結與範例。CI 在 Linux 和 Windows 執行這組檢查。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
+
+第二個指令接受 v2 執行檔路徑，省略時使用 PATH 中的 `aigo`。它比對兩份內嵌文件，並透過 `aigo help` 核對指令名稱及 shell 範例的旗標。它不執行範例，也不驗證參數組合或遠端行為。
+
+## CLI 內嵌文件
+
+`aigo` 和 `aigo-install` 只會把 `SKILL.md` 編進 CLI。保留單行英文 `description`、LF 換行及完整的離線步驟，不依賴其他檔案。
+
+若修改了這兩份文件，將 `aigo-v2-skills` 和 `aigo-rs` 放在同一層。在 `aigo-rs` 執行 `./scripts/sync-cli-skills.sh`，再用 `./scripts/sync-cli-skills.sh --check` 比對副本。重新建置 CLI 後回到這裡重跑 `check-cli.ts`。
+
+## 更新版本
+
+修改根目錄 `plugin.json` 的 `version`，在 [CHANGELOG.md](./CHANGELOG.md) 頂端記錄使用者會看到的變更。執行 `bun scripts/sync-version.ts` 同步其他三份外掛設定，再執行 `bun test`。

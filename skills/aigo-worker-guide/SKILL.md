@@ -1,11 +1,8 @@
 ---
 name: aigo-worker-guide
 description: >-
-  aigo-rs 中 Worker 的完整功能清單、wrangler.toml / wrangler.jsonc 設定規範與 Bindings 使用指南
-  （涵蓋 HTTP/SSE/WebSocket、Assets SPA、KV、D1、Managed PostgreSQL databases、R2、Durable Objects、
-  Queues、Workflows、Cron、Rate Limit、Shared Cache、Service RPC、多 Worker 群組、Tail、Workers AI、
-  Hyperdrive、Email、Browser、Sandbox 與資料遷移）。當使用者在 aigo-rs 開發、設定、除錯或查詢
-  Worker 功能時啟用此技能。
+  在 AI-GO v2（aigo-rs）開發或除錯 Worker。用於編寫 wrangler.toml 或 wrangler.jsonc、
+  串接 KV、D1、PostgreSQL、R2 等 Bindings，以及處理排程、佇列、靜態資產和執行環境問題。
 ---
 
 # `aigo-rs` Worker 功能清單與使用指南
@@ -23,7 +20,7 @@ description: >-
 
 ## 2. 功能清單總覽
 
-各功能的詳細 `wrangler.toml` 語法與程式碼範例見 [`references/bindings-reference.md`](./references/bindings-reference.md)，執行期細節與限制見 [`references/runtime-and-wrangler.md`](./references/runtime-and-wrangler.md)。
+依任務查閱[各 Binding 的設定與 API](./references/bindings-reference.md)或[建置與執行環境](./references/runtime-and-wrangler.md)的對應章節。
 
 ### A. HTTP、網路、串流與靜態資產
 
@@ -132,7 +129,7 @@ aigo dev --json --listen 127.0.0.1:0
 
 ### 步驟 4：部署至 `aigo-rs` 專案（或匯出獨立 Docker 目錄）
 
-部署前先向使用者確認目標 `--project`、`--route-host`、是否啟用 `--access-gated`，並確保 `--secret` 引用的鍵名已存在於該專案的 Project Secrets：
+先確認控制面網址、`--project`、`--route-host`、是否啟用 `--access-gated`，以及 `--secret` 引用的鍵名已存在於目標專案。向使用者說明打包檢查結果與部署影響，取得明確同意後才執行正式部署。
 
 ```sh
 # 正式部署（會依序執行 build.command -> 打包上傳 S3 Bundle -> plan -> apply）
