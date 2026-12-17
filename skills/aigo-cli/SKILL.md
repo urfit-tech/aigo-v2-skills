@@ -33,7 +33,7 @@ description: >-
 
 ## 2. 認證與環境檢查
 
-下例換成已確認的控制面網址。登入、部署與查日誌沿用同一個 shell，換終端機、代理另開 shell 或換 CI job 時要重新設定。核對 `tenant_id`、`principal_id` 和 `roles`，不符就停止。純本機操作可略過此步，尚未初始化的控制面見第 6.2 節。
+換成已確認的控制面網址，每個 shell 和 CI job 都要設定。PowerShell 用 `$env:AIGO_API_URL = 'https://team.example.com'` 取代 `export`。核對 `tenant_id`、`principal_id` 和 `roles`，不符就停止。純本機操作可略過此步，尚未初始化的控制面見第 6.2 節。
 
 ```sh
 export AIGO_API_URL='https://team.example.com'
@@ -44,7 +44,7 @@ aigo auth whoami
   ```sh
   aigo login --passkey --email dev@example.com
   ```
-  由本人在主控台輸入終端機顯示的驗證碼，核對租戶和信箱後以通行密鑰核准。無法自動開啟瀏覽器時加上 `--no-browser`。若使用密碼，改執行 `aigo login --email dev@example.com`。代理不代收密碼、驗證碼、連結或權杖。
+  由本人在主控台輸入終端機顯示的驗證碼，核對租戶和信箱後以通行密鑰核准。Windows 請自行開啟顯示的網址，其他平台可加 `--no-browser`。若使用密碼，改執行 `aigo login --email dev@example.com`。代理不代收密碼、驗證碼、連結或權杖。
 - **查詢專案**時，執行 `aigo projects list --json`，用 `id` 填入 `--project`。`display_name` 是選填的顯示名稱。若有多個可能的目標，列出選項請使用者確認。
 - **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
 - **自管叢集**（`self_hosted`）需要檢查 Kubernetes 時才指定已確認的 context。
@@ -225,7 +225,7 @@ aigo marketplace install-addon --project shop --addon postgres-pro --plan starte
 
 ### 6.2 透過控制面 API 建立首位管理員 (`bootstrap`)
 
-先確認已安裝的自管控制面網址及對應的 Kubernetes context。
+先確認已安裝的自管控制面網址及對應的 Kubernetes context。PowerShell 沿用前面設定的 `$env:AIGO_API_URL`，略過 `export`。
 
 ```sh
 export AIGO_API_URL='https://team.example.com'

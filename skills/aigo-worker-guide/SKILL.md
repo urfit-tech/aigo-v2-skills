@@ -131,7 +131,7 @@ aigo dev --json --listen 127.0.0.1:0
 
 只需要離線匯出時，執行 `aigo deploy --dry-run --outdir ./out` 即可。輸出不含 binding host，無須登入。
 
-正式部署前換成已確認的控制面網址。部署與查日誌沿用同一個 shell，換 shell 時重新執行以下兩行。
+正式部署前換成已確認的控制面網址。部署與查日誌沿用同一個 shell，換 shell 時重新執行以下兩行。PowerShell 請將下方的 `export` 改為 `$env:AIGO_API_URL = 'https://team.example.com'`。
 
 ```sh
 export AIGO_API_URL='https://team.example.com'

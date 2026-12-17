@@ -78,7 +78,7 @@ description: >-
 
 ### 混合架構 `aigo.toml` Blueprint 最小骨架
 
-單純選型或撰寫 Blueprint 不需要登入。若要匯出現況，先換成已確認的控制面網址和專案，在同一個 shell 核對 `tenant_id`、`principal_id` 和 `roles`。換 shell 時重新匯出網址並核對身分。
+單純選型或撰寫 Blueprint 不需要登入。若要匯出現況，先換成已確認的控制面網址和專案，在同一個 shell 核對 `tenant_id`、`principal_id` 和 `roles`。換 shell 時重新匯出網址並核對身分。PowerShell 請將下方的 `export` 改為 `$env:AIGO_API_URL = 'https://team.example.com'`。
 
 ```sh
 export AIGO_API_URL='https://team.example.com'

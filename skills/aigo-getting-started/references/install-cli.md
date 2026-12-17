@@ -1,15 +1,6 @@
-# 在工作環境安裝 v2 CLI
+# 在 macOS 或 Linux 安裝 v2 CLI
 
-## 選擇執行環境
-
-| 電腦 | 執行位置 |
-| --- | --- |
-| Linux x86_64 或 arm64 | 使用目前的 Linux shell。 |
-| Apple Silicon Mac | 使用 arm64 終端機。`uname -m` 若顯示 `x86_64`，先確認是否透過 Rosetta 執行。 |
-| Windows | 在 PowerShell 用 `wsl --status` 和 `wsl --list --verbose` 確認有可用的 Linux 發行版。進入該發行版後再執行安裝、登入和專案指令。 |
-| Intel Mac 或公司禁止 WSL | 請使用者選擇可用的 Linux 環境或聯絡 IT，先停止本機安裝。 |
-
-啟用 WSL 可能需要系統管理員權限和重新開機，由本人或 IT 處理。登入狀態保存在執行 CLI 的環境內。新專案可放在 WSL 的 `~/projects`，既有專案需要搬動或複製時先徵得同意。登入不需要 Node.js。做 Worker 本機開發或打包前，再用 `node --version` 確認有 Node.js 22.16 以上。
+支援 Apple Silicon Mac、Linux x86_64 和 Linux arm64。若 Apple Silicon 上的 `uname -m` 顯示 `x86_64`，請切換到原生 arm64 終端機。Intel Mac 不提供安裝包。Windows x64 請用 [PowerShell](./install-windows.md)。
 
 ## 避免覆蓋同名工具
 

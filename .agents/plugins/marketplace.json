@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "aigo-skills",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "description": "Manage AI-GO tenant services, migrate Custom Apps, build Workers, and choose between Workers and Container Services.",
       "source": {
         "source": "local",

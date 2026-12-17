@@ -1,14 +1,14 @@
 # 登入與帳號復原
 
-登入由本人在自己的終端機操作，Windows 使用 WSL。代理只提供指令、解釋錯誤和核對登入結果。請勿索取密碼、驗證碼、token、重設連結或完整憑證檔。
+登入由本人在自己的終端機操作。代理只提供指令、解釋錯誤和核對登入結果。請勿索取密碼、驗證碼、token、重設連結或完整憑證檔。
 
 沿用主流程的 `AIGO_API_URL` 和 v2 CLI 路徑，將範例信箱換成本人的信箱。換終端機時重新匯出相同網址。
 
-本人登入前，在專用終端機執行 `unset AIGO_TOKEN AIGO_PASSWORD`。前者會蓋過已儲存的登入身分，後者會讓密碼登入跳過提示。登入後執行 `aigo auth whoami` 核對身分。
+本人登入前，依[主流程](../SKILL.md)在專用終端機清除 `AIGO_TOKEN` 和 `AIGO_PASSWORD`。前者會覆蓋登入身分，後者會略過密碼提示。登入後用 `aigo auth whoami` 核對身分。
 
 ## 使用通行密鑰
 
-帳號只有通行密鑰時，可以直接登入，不需要補設密碼或請管理員建立服務帳號。
+Windows 請自行開啟 CLI 顯示的網址。帳號只有通行密鑰也可以直接登入。
 
 ```sh
 aigo login --passkey --email dev@example.com
@@ -24,7 +24,9 @@ aigo login --passkey --email dev@example.com
 aigo login --email dev@example.com
 ```
 
-由本人在提示時輸入密碼。登入預設會保存該網址的登入狀態。若出現 `Invalid email or password`，先停止嘗試，核對租戶、信箱和登入方式。舊版能登入不代表 v2 已有密碼。
+由本人在隱藏提示輸入密碼。若終端機無法隱藏輸入，請換終端機或用通行密鑰。按 `Ctrl+C` 取消後若提示仍在等待，按 Enter，確認指令已中斷。
+
+登入預設會保存該網址的登入狀態。若出現 `Invalid email or password`，先停止嘗試，核對租戶、信箱和登入方式。舊版能登入不代表 v2 已有密碼。
 
 ## 沒有可用的密碼
 
