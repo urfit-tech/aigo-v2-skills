@@ -167,6 +167,17 @@ def embedded_version() -> str | None:
     return frontmatter_version(out) if code == 0 else None
 
 
+def cli_not_v2() -> bool:
+    """PATH 上有 aigo，但它不認得 skills 子命令：不是 AI GO v2 的 CLI。
+
+    舊版 AI GO 有一支同名的工具，預設裝在同一個目錄，版號還比較大；只比版號會把它當成合格。
+    """
+    if os.environ.get("AIGO_V2_SKILLS_NO_CLI", "") == "1" or not shutil.which("aigo"):
+        return False
+    code, _ = _run(["aigo", "skills", "list"], timeout=10)
+    return code != 0
+
+
 def cli_too_old(directory: Path) -> tuple[str, str] | None:
     """本機 aigo CLI 低於 compat.json 要求的最低版本時回 (目前版本, 最低版本)。"""
     if os.environ.get("AIGO_V2_SKILLS_NO_CLI", "") == "1" or not shutil.which("aigo"):
@@ -312,7 +323,11 @@ def check(force: bool = False, check_only: bool = False) -> dict:
     target = remote or embedded
     result = {"local": local, "remote": remote, "embedded": embedded, "required_by_cli": None,
               "unchecked": remote is None,
-              "cli_too_old": cli_too_old(Path(me["path"])), "installs": []}
+              "cli_not_v2": False, "cli_too_old": None, "installs": []}
+    if cli_not_v2():
+        result["cli_not_v2"] = True  # 不是 v2 的 CLI 就不比版號，免得請使用者對錯的工具執行 aigo update
+    else:
+        result["cli_too_old"] = cli_too_old(Path(me["path"]))
     if local and embedded and is_newer(embedded, local):
         result["required_by_cli"] = embedded
     archive_box: list = []
@@ -358,6 +373,11 @@ def render(result: dict) -> str:
             f"高於目前的 {result['local']}：先更新技能再繼續。"
             "做法：執行本腳本並加上 --force；還是沒有更新，就用當初安裝的方式重裝一次"
             "（例如 npx skills add urfit-tech/aigo-v2-skills）。"
+        )
+    if result.get("cli_not_v2"):
+        lines.append(
+            "[aigo-v2-skills] 這台電腦的 aigo 不是 AI GO v2 的 CLI（舊版 AI GO 有一支同名的工具）。"
+            "本技能寫的 aigo 指令先不要用它執行；照 aigo-getting-started 第 3 節處理。"
         )
     if result.get("cli_too_old"):
         current, minimum = result["cli_too_old"]

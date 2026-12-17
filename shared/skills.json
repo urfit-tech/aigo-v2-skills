@@ -2,6 +2,13 @@
   "_comment": "技能清單與入口分流的唯一來源。改完跑 python scripts/sync_shared.py 重新產生各 SKILL.md 的共用區塊。",
   "skills": [
     {
+      "name": "aigo-getting-started",
+      "lang": "zh",
+      "embedded": false,
+      "when_en": "First time on this computer: no working aigo CLI or sign-in yet, or aigo login fails",
+      "when_zh": "第一次在這台電腦使用：還沒有可用的 aigo CLI 或登入狀態，或 aigo login 失敗"
+    },
+    {
       "name": "aigo",
       "lang": "en",
       "embedded": true,

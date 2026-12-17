@@ -36,6 +36,7 @@ class Sandbox(unittest.TestCase):
             mock.patch.object(cu, "USE_GH", False),
             mock.patch.object(cu, "embedded_version", lambda: None),
             mock.patch.object(cu, "cli_too_old", lambda directory: None),
+            mock.patch.object(cu, "cli_not_v2", lambda: False),
         ]
         for patch in patches:
             patch.start()
@@ -175,6 +176,19 @@ class SyncTests(Sandbox):
             result = cu.check()
         self.assertEqual(result["required_by_cli"], "0.3.0")
         self.assertIn("0.3.0", cu.render(result))
+
+    def test_same_named_legacy_cli_is_reported_and_not_version_checked(self):
+        self.copy_install("0.2.0")
+        self.remote_version.write_text("0.2.0\n", encoding="utf-8")
+        too_old = mock.Mock(return_value=("0.0.1", "0.1.0"))
+        with mock.patch.object(cu, "cli_not_v2", lambda: True), mock.patch.object(cu, "cli_too_old", too_old):
+            result = cu.check()
+        text = cu.render(result)
+        self.assertTrue(result["cli_not_v2"])
+        self.assertIn("不是 AI GO v2 的 CLI", text)
+        self.assertIn("aigo-getting-started", text)
+        self.assertNotIn("aigo update", text)
+        too_old.assert_not_called()
 
     def test_state_file_is_separate_from_legacy_builder(self):
         source = (ROOT / "scripts" / "check_update.py").read_text(encoding="utf-8")

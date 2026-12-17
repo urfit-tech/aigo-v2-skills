@@ -6,19 +6,20 @@ description: >-
   遷移至 aigo-rs Worker。當使用者要求搬遷、改寫或相容執行舊版 AI-GO Custom App / Builder App
   到 aigo-rs Worker 時啟用此技能。
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # 從 AI-GO Custom App 遷移至 `aigo-rs` Worker
 
 <!-- aigo-skills:shared:begin -->
-> **技能版本 0.2.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
+> **技能版本 0.3.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
 > 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
 >
 >    | 要做的事 | 技能 |
 >    | --- | --- |
+>    | 第一次在這台電腦使用：還沒有可用的 aigo CLI 或登入狀態，或 aigo login 失敗 | `aigo-getting-started` |
 >    | 用 CLI 與 kubectl 維運運作中的叢集：診斷、部署、通道、Catalog 匯出套用 | `aigo` |
 >    | 在 Linux 主機或既有 Kubernetes 叢集安裝 AI-GO | `aigo-install` |
 >    | 查 aigo 指令、旗標與執行前的安全守則 | `aigo-cli` |

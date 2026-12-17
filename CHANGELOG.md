@@ -3,6 +3,47 @@
 每個版本一段，最新的在最上面。寫改了什麼、依據是什麼、實際驗證了什麼、還沒驗證什麼。
 版本號以根目錄 `VERSION` 為準，改版流程見 `AGENTS.md`。
 
+## 0.3.0
+
+新增起手流程的技能 `aigo-getting-started`，並讓既有技能分得出線上託管與自管。
+依據是 2026-12-16、12-17 在第一個正式環境的線上託管租戶上實際走過的結果，對應 issue 20 到 25。
+
+- 新技能 `aigo-getting-started`（分流表第一列）：
+  - 第 1 節用免登入的 `GET /api/v1/system/mode` 判定部署是不是 v2，以及是線上託管還是自管（issue 21）。
+  - 第 2 節寫明作業系統：Windows 走 WSL，Intel 的 macOS 不支援；本機開發與部署 Worker 需要 Node.js 22.16 以上（issue 23）。
+  - 第 3 節取得 CLI：先分辨電腦上有沒有舊版 AI GO 的同名工具；部署沒有提供、下載被拒時停下來（issue 20、22）。
+  - 第 4 節帳號能用的登入方式：CLI 不能用通行密鑰登入；啟用帳號時同時勾選通行密鑰，密碼不會被設定；
+    依帳號狀態分四種做法（issue 24）。
+  - 第 5 節登入與核對；第 7 節給從舊版 AI GO 過來的人（issue 25）。
+- `aigo`、`aigo-cli`：線上託管的租戶不問 kubeconfig，`aigo doctor` 不帶 `--context`（issue 21）。
+- 更新檢查：電腦上的 `aigo` 不認得 `skills` 子命令時，回報「不是 AI GO v2 的 CLI」並指向新技能的第 3 節；
+  這時不再比對 CLI 版本，免得請使用者對錯的工具執行 `aigo update`（issue 22）。
+- 原則放寬一處：舊版 AI GO 的名詞可以出現在 `aigo-getting-started`，但只限分辨兩代所需的內容（`AGENTS.md`、`CONTEXT.md`）。
+- 新增 eval 情境 `first-time-hosted`。
+
+驗證（2026-12-17，正式環境的線上託管租戶，CLI 0.1.0 為自行編譯，執行環境是 WSL 的 Ubuntu 24.04）：
+
+- 模式判定：共用雲、專機、自管三種回應各在一套部署上看過；舊版 AI GO 的網址回 404 `{"detail":"Not Found"}`。
+  沒登入時專機回 `cloud_saas`，登入後 `aigo doctor` 與 `aigo billing status` 顯示 `managed_dedicated`。
+- 取得 CLI：官方安裝指令在正式環境實跑，下載階段回 403；`/install` 與 `/cli/latest` 正常。
+- 登入與核對：重新設定密碼後 `aigo login` 成功；`auth whoami` 回租戶、角色與 `aal` 1；
+  沒登入時回 401、沒帶 `--api-url` 時回 `client error (Connect)`、沒有終端機也沒有密碼時的訊息都實際看過。
+- `aigo doctor`：不帶 `--context` 時 3 項通過、6 項略過、1 則 kubectl 提醒；帶 `--context prod` 時在 Kubeconfig 失敗。
+- 第 6 節列的七個唯讀指令都在正式環境執行成功。CLI 沒有列出專案名稱的指令。
+- Node.js：`aigo types` 沒有 Node 也能跑；`aigo doctor -c wrangler.toml` 沒有 Node 時回文中引用的訊息。
+- `python -m unittest discover -s tests`、`scripts/check_docs.py`、`scripts/sync_shared.py --check` 通過；
+  `scripts/check_cli_refs.py` 對 aigo-v2 `d3f784e` 通過。
+
+還沒驗證：
+
+- 自管模式除了模式判定以外的任何步驟。
+- 重設連結兌換時的各個選項、服務帳號 token：只依原始碼整理。
+- 「認得 `hosted` 子命令的就是舊版的 CLI」依舊版文件，沒有用真的舊版執行檔試過。
+- `aigo dev`、Worker 的部署與任何會寫入遠端的指令：測試的電腦沒有 Node.js，也沒有取得寫入的同意。
+- 在 macOS 與原生 Linux 上的安裝。
+- eval 情境 `first-time-hosted` 還沒跑過。
+- `aigo` 的 `SKILL.md` 有改，AI GO v2 repo 的內嵌副本要重跑 `scripts/sync-cli-skills.sh` 才會一致。
+
 ## 0.2.0
 
 補上技能庫的維護架構。六個既有技能的操作內容沒有改，只加了版本標記與共用區塊。

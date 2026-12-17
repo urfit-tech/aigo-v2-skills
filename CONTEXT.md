@@ -13,7 +13,7 @@
 2. 不是什麼：最常被混用的那個詞。
 3. 出處：哪個技能的哪一節是規格。
 
-舊版 AI GO 的名詞只能出現在 `aigo-custom-app-migration`，其他技能不用。
+舊版 AI GO 的名詞只能出現在 `aigo-custom-app-migration`，以及 `aigo-getting-started` 裡分辨兩代所需的部分；其他技能不用。
 
 ## 術語
 
