@@ -8,7 +8,7 @@
 #     to the default branch, so a workflow on another branch cannot read it.
 #   Variable  AIGO_API_URL  control-plane origin, without /api/v1
 #   Variable  AIGO_PROJECT  project slug
-#   Variable  AIGO_SERVICE  service name; the first run creates it
+#   Variable  AIGO_SERVICE  service name; the first run creates it without a route
 #
 # On an existing Service, `aigo up` keeps secrets, env, resources, replicas, and
 # routes. Pass the same --dockerfile every run, keep --port equal to the
@@ -16,8 +16,14 @@
 name: Deploy service with aigo up
 on:
   workflow_dispatch:
+  # Use your default branch; the environment only releases AIGO_TOKEN to it.
   push:
     branches: [main]
+
+# One deploy per service at a time, so an older commit cannot land last.
+concurrency:
+  group: aigo-up-${{ vars.AIGO_PROJECT }}-${{ vars.AIGO_SERVICE }}
+  cancel-in-progress: false
 
 permissions: {}
 
@@ -50,17 +56,26 @@ jobs:
         run: |
           aigo up --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" \
             --dockerfile Dockerfile --port 8080 . > "$RUNNER_TEMP/up.json"
-          build_id=$(grep -oE 'bld-[0-9a-f]+' "$RUNNER_TEMP/up.json" | head -n 1)
+          build_id=$(jq -r '.build_runs[0].build_id // empty' "$RUNNER_TEMP/up.json")
           [ -n "$build_id" ] || { echo "aigo up started no build"; exit 1; }
           echo "build $build_id"
-          for _ in $(seq 1 60); do
-            status=$(aigo git builds --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" |
-              jq -r --arg id "$build_id" '.items[] | select(.build_id == $id) | .status')
+          for _ in $(seq 1 90); do
+            run=$(aigo git builds --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" |
+              jq -c --arg id "$build_id" '.items[] | select(.build_id == $id)')
+            status=$(jq -r '.status // empty' <<<"$run")
             case "$status" in
-              succeeded) echo "build succeeded"; exit 0 ;;
-              failed) echo "build failed; open the build log in the console"; exit 1 ;;
+              succeeded)
+                if [ "$(jq -r '.auto_deployed' <<<"$run")" = true ]; then
+                  echo "build succeeded and was deployed"; exit 0
+                fi
+                echo "build succeeded but was not deployed: $(jq -r '.error_summary' <<<"$run")"
+                exit 1 ;;
+              failed)
+                echo "build failed: $(jq -r '.error_summary' <<<"$run")"
+                echo "The full build log is on the service's Builds tab in the console."
+                exit 1 ;;
             esac
             sleep 10
           done
-          echo "build still $status after 10 minutes"
+          echo "build still $status after 15 minutes"
           exit 1

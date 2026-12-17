@@ -18,6 +18,11 @@ on:
   push:
     branches: [main]
 
+# One deploy per service at a time, so an older commit cannot land last.
+concurrency:
+  group: aigo-image-${{ vars.AIGO_PROJECT }}-${{ vars.AIGO_SERVICE }}
+  cancel-in-progress: false
+
 permissions: {}
 
 jobs:
