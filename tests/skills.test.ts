@@ -58,6 +58,15 @@ test("installer previews and writes use the same explicit bundle directory", () 
   expect(previews).toEqual(writes.map((command) => command + " --dry-run"));
 });
 
+test("passkey sign-in guides work without a password or browser launcher", () => {
+  for (const path of ["aigo/SKILL.md", "aigo-cli/SKILL.md", "aigo-getting-started/references/sign-in.md"]) {
+    const guide = readFileSync(join(skills, path), "utf8");
+    expect(guide, path).toMatch(/^\s*aigo login --passkey --email dev@example\.com\s*$/m);
+    expect(guide, path).toContain("--no-browser");
+    expect(guide, path).toContain("aigo auth whoami");
+  }
+});
+
 test("standalone remote workflows keep the confirmed control plane across commands", () => {
   for (const name of names) {
     const entry = readFileSync(join(skills, name, "SKILL.md"), "utf8");

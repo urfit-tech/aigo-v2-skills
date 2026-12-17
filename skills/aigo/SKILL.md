@@ -22,11 +22,15 @@ Get explicit approval before each mutation.
    aigo auth whoami
    ```
 
-   If the CLI is missing or incompatible, stop and confirm the v2 executable path. If sign-in is required, have the person set the same URL in their terminal and run the command below. Repeat `aigo auth whoami` and stop if `tenant_id`, `principal_id` or `roles` differ from expectations. Never collect passwords or reset codes.
+   If the CLI is missing or incompatible, stop and confirm the v2 executable path. If sign-in is required, have the person set the same console URL in their own terminal. For a passkey, ask them to run:
 
    ```sh
-   aigo login --email dev@example.com --save
+   aigo login --passkey --email dev@example.com
    ```
+
+   The person enters the terminal code on their console, checks the tenant and email, and approves with their passkey within five minutes. Add `--no-browser` to open the printed link manually. If the option or endpoint is unavailable, check the CLI and server versions. For password sign-in, use `aigo login --email dev@example.com` instead. Never collect passwords, verification codes, links or tokens.
+
+   Repeat `aigo auth whoami` and stop if `tenant_id`, `principal_id` or `roles` differ from expectations. An existing `AIGO_TOKEN` takes precedence over saved credentials.
 
 3. High-privilege actions (`aigo connect`, `aigo ports open`, `aigo ports close`, `aigo billing set-cap`, secret reveals) require AAL3 passkey verification. Start step-up and let the person complete passkey approval on their own device:
 

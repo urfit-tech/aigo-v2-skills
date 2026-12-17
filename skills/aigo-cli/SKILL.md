@@ -42,8 +42,9 @@ aigo auth whoami
 
 - **尚未登入**時，由本人在設定相同網址的終端機登入，再查一次身分。第一次使用可依 `aigo-getting-started` 的引導操作。若登入失敗，依[帳號復原指令](./references/command-reference.md#認證與初始化)處理。
   ```sh
-  aigo login --email dev@example.com
+  aigo login --passkey --email dev@example.com
   ```
+  由本人在主控台輸入終端機顯示的驗證碼，核對租戶和信箱後以通行密鑰核准。無法自動開啟瀏覽器時加上 `--no-browser`。若使用密碼，改執行 `aigo login --email dev@example.com`。代理不代收密碼、驗證碼、連結或權杖。
 - **查詢專案**時，執行 `aigo projects list --json`，用 `id` 填入 `--project`。`display_name` 是選填的顯示名稱。若有多個可能的目標，列出選項請使用者確認。
 - **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
 - **自管叢集**（`self_hosted`）需要檢查 Kubernetes 時才指定已確認的 context。

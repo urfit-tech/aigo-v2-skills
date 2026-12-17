@@ -24,11 +24,11 @@
 | 命令 | 主要參數 | 性質 |
 | --- | --- | --- |
 | `aigo bootstrap` | `--email <E>` `--tenant-name <N>` `[--password <P>]` `[--tenant-id <ID>]` `[--display-name <D>]` `[--bootstrap-token <T>]` `[--save \| --no-save]` | **寫入**：在未初始化叢集建立首個租戶與 `iam_admin` |
-| `aigo login` | `--email <E>` `[--password <P>]` `[--save \| --no-save]` | 登入控制面（`--save` 以 `0600` 儲存 session） |
+| `aigo login` | `--email <E>` `[--passkey [--no-browser] \| --password <P>]` `[--save \| --no-save]` | 預設以 `0600` 儲存登入憑證。使用 `--passkey` 時由本人在瀏覽器核准，略過 `AIGO_PASSWORD`。加上 `--no-browser` 可自行開啟連結。 |
 | `aigo auth whoami` | 無 | **唯讀**：顯示目前登入身分與 session 狀態 |
 | `aigo auth forgot-password` | `--email <E>` | 本人申請復原信。受理不保證寄達，未啟用信箱復原時請聯絡管理員。 |
 | `aigo auth reset-password` | 無 | 本人在終端機依提示輸入驗證碼和新密碼，完成後重新登入。 |
-| `aigo auth step-up` | `[--no-browser]` `[--timeout-secs 300]` | 在瀏覽器完成 AAL3 Passkey 硬體金鑰升階驗證 |
+| `aigo auth step-up` | `[--no-browser]` `[--timeout-secs 300]` | 登入後在瀏覽器以通行密鑰完成 AAL3 升階驗證 |
 
 ### Worker 開發、型別與資料管理
 
