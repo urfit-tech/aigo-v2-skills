@@ -104,11 +104,30 @@ class SyncTests(Sandbox):
         self.assertEqual(result["installs"], [])
         self.assertEqual(cu.render(result), "")
 
-    def test_offline_is_silent(self):
+    def test_offline_says_it_did_not_check(self):
         self.copy_install("0.1.0")
         result = cu.check()
         self.assertIsNone(result["remote"])
+        text = cu.render(result)
+        self.assertIn("沒有檢查到更新", text)
+        self.assertIn("0.1.0", text)
+        self.assertIn("可以先繼續", text)
+        self.assertEqual(len(text.splitlines()), 1)
+
+    def test_stale_cache_counts_as_checked(self):
+        self.copy_install("0.2.0")
+        cu.save_state({"remote_cache": {"version": "0.2.0", "fetched_at": 0}})
+        result = cu.check()
+        self.assertEqual(result["remote"], "0.2.0")
         self.assertEqual(cu.render(result), "")
+
+    def test_every_non_synced_message_says_what_to_do(self):
+        for status, detail in (
+            cu.sync_copy(self.tmp, "aigo-cli", None),
+            ("notice", cu.sync_unit({"path": str(self.tmp), "kind": "bundle", "skill": None}, [])[1]),
+        ):
+            with self.subTest(status=status):
+                self.assertIn("可以先繼續", detail)
 
     def test_check_only_does_not_write(self):
         skill = self.copy_install("0.1.0")

@@ -12,7 +12,9 @@ check_update.py — aigo-v2-skills 更新檢查（零相依、多安裝感知）
 
 設計約束（改動前先讀）：
 - 零相依：只用標準函式庫。SessionStart hook 會在任何專案裡跑。
-- 永不阻斷：網路失敗、逾時、格式異常一律靜默，exit 0。沒動作就沒輸出。
+- 永不阻斷：網路失敗、逾時、格式異常都 exit 0。已是最新版就沒有輸出；
+  連不到 GitHub、完全沒有檢查到時印一行，讓 agent 分得出「不用更新」與「沒有檢查到」。
+- 每則訊息都回答三件事：現在是什麼狀態、能不能先繼續、要更新的話做什麼。
 - 節流管網路：遠端 VERSION 3 小時抓一次；本機與遠端的比對每次都做。
   同一份安裝對同一個遠端版本同步失敗後，3 小時內不重試。
 - 多安裝註冊表：每次執行把自己登記進狀態檔，發現新版時一次處理所有落後的安裝。
@@ -25,7 +27,7 @@ check_update.py — aigo-v2-skills 更新檢查（零相依、多安裝感知）
 - 與舊版 AI GO 的 builder skill 分開：狀態檔在 `~/.aigo-v2-skills/`，不碰 `~/.aigo/`。
 
 用法：
-    python scripts/check_update.py               # 檢查；落後就同步；沒動作就沒輸出
+    python scripts/check_update.py               # 檢查；落後就同步；已是最新版就沒有輸出
     python scripts/check_update.py --force       # 忽略節流
     python scripts/check_update.py --json        # 機器可讀
     python scripts/check_update.py --check-only  # 只報告不同步（維護者、CI 用）
@@ -230,11 +232,13 @@ def git_state(root: Path) -> tuple[str, bool]:
 def sync_git(root: Path) -> tuple[str, str]:
     branch, dirty = git_state(root)
     if branch not in ("main", "master"):
-        return "skipped", f"在分支 {branch or '?'}，視為開發用副本"
+        return "skipped", f"在分支 {branch or '?'}，視為開發用副本，不需要處理"
     if dirty:
-        return "notice", "有未提交的修改，請自行 git pull"
+        return "notice", "這份技能有你自己的修改，所以沒有自動更新。可以先繼續；處理好修改後在這個目錄執行 git pull"
     code, _ = _run(["git", "pull", "--ff-only", "origin", BRANCH], cwd=root, timeout=120)
-    return ("synced", "git pull --ff-only") if code == 0 else ("failed", "git pull --ff-only 失敗")
+    if code == 0:
+        return "synced", "git pull --ff-only"
+    return "failed", "git pull --ff-only 沒有成功。可以先繼續；要更新請在這個目錄自行執行 git pull"
 
 
 def archive_entries(data: bytes, skill: str) -> dict | None:
@@ -272,11 +276,11 @@ def mirror_into(directory: Path, entries: dict) -> None:
 def sync_copy(directory: Path, skill: str, archive: bytes | None) -> tuple[str, str]:
     entries = archive_entries(archive, skill) if archive else None
     if not entries:
-        return "failed", "抓不到 main 的壓縮檔"
+        return "failed", "下載不到新版。可以先繼續；約 3 小時後會自動再試一次"
     try:
         mirror_into(directory, entries)
     except OSError as exc:
-        return "failed", f"寫入失敗：{exc}"
+        return "failed", f"寫不進這個資料夾（{exc}）。可以先繼續；請確認這個資料夾可以寫入"
     return "synced", "已鏡像覆蓋"
 
 
@@ -285,7 +289,7 @@ def sync_unit(unit: dict, archive_box: list) -> tuple[str, str]:
     if unit["kind"] == "git":
         return sync_git(path)
     if unit["kind"] == "bundle":
-        return "notice", "整包安裝，請用安裝它的工具更新（例如 plugin 更新指令）"
+        return "notice", "這份技能是由外掛工具安裝的。可以先繼續；請用當初安裝它的工具更新"
     if not archive_box:
         archive_box.append(fetch_archive())
     return sync_copy(path, unit["skill"], archive_box[0])
@@ -307,6 +311,7 @@ def check(force: bool = False, check_only: bool = False) -> dict:
     required = embedded if embedded and (not remote or is_newer(embedded, remote)) else None
     target = remote or embedded
     result = {"local": local, "remote": remote, "embedded": embedded, "required_by_cli": None,
+              "unchecked": remote is None,
               "cli_too_old": cli_too_old(Path(me["path"])), "installs": []}
     if local and embedded and is_newer(embedded, local):
         result["required_by_cli"] = embedded
@@ -325,7 +330,7 @@ def check(force: bool = False, check_only: bool = False) -> dict:
         if check_only:
             status, detail = "outdated", "未同步（--check-only）"
         elif required and not remote:
-            status, detail = "notice", "CLI 內嵌版本較新，但連不到 GitHub，無法同步"
+            status, detail = "notice", "CLI 內附的技能版本較新，但這次連不到 GitHub。可以先繼續；連得上網路後再執行一次本腳本"
         elif recently_failed(entry, target) and not force:
             continue
         else:
@@ -343,7 +348,7 @@ def render(result: dict) -> str:
     lines = []
     for item in result["installs"]:
         label = {
-            "synced": "已更新", "failed": "更新失敗", "notice": "有新版，未自動更新",
+            "synced": "已更新", "failed": "沒有更新成功", "notice": "有新版，沒有自動更新",
             "skipped": "有新版，略過", "outdated": "有新版",
         }[item["status"]]
         lines.append(f"[aigo-v2-skills] {label}：{item['from']} -> {item['to']}　{item['path']}（{item['detail']}）")
@@ -351,11 +356,19 @@ def render(result: dict) -> str:
         lines.append(
             f"[aigo-v2-skills] 本機 aigo CLI 內嵌的技能版本是 {result['required_by_cli']}，"
             f"高於目前的 {result['local']}：先更新技能再繼續。"
+            "做法：執行本腳本並加上 --force；還是沒有更新，就用當初安裝的方式重裝一次"
+            "（例如 npx skills add urfit-tech/aigo-v2-skills）。"
         )
     if result.get("cli_too_old"):
         current, minimum = result["cli_too_old"]
         lines.append(
-            f"[aigo-v2-skills] aigo CLI {current} 低於本技能需要的 {minimum}：請使用者同意後執行 aigo update。"
+            f"[aigo-v2-skills] aigo CLI {current} 低於本技能需要的 {minimum}。"
+            "請使用者同意後執行 aigo update（把 CLI 換成部署執行的版本，說明見 aigo-cli 的指令對照表）；"
+            "更新之前，本技能寫的指令可能有一部分用不了。"
+        )
+    if result.get("unchecked") and not result["installs"] and not result["required_by_cli"]:
+        lines.append(
+            f"[aigo-v2-skills] 這次沒有檢查到更新（連不到 GitHub）。目前使用 {result['local'] or '未知版本'}，可以先繼續。"
         )
     if any(item["status"] == "synced" for item in result["installs"]):
         lines.append("[aigo-v2-skills] 技能檔已變更，請重新讀取 SKILL.md 再繼續。")

@@ -44,6 +44,7 @@ def render_block(skill: dict, skills: list, version: str) -> str:
             "> 1. **Update check.** If `scripts/check_update.py` sits in this skill's directory, run "
             "`python scripts/check_update.py` (`python3` on macOS and Linux) before anything else. "
             "No output means nothing to do. If it reports an update, read this file again. "
+            "For any other message, do what the message says; when it says you can continue, continue. "
             "Skip this step when you are reading this text from `aigo skills show`.",
             "> 2. **Right skill?** Switch if the request matches another row:",
             ">",
@@ -61,7 +62,7 @@ def render_block(skill: dict, skills: list, version: str) -> str:
             ">",
             "> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 "
             "`python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；"
-            "回報已更新時重新讀取本檔。",
+            "回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。",
             "> 2. **確認用對技能**：需求符合下列任一列時改用該技能。",
             ">",
             ">    | 要做的事 | 技能 |",

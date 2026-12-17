@@ -11,7 +11,8 @@
 - 版本來源：根目錄 `VERSION` 是唯一來源。`scripts/sync_shared.py` 把它寫進四個 manifest、
   每個技能目錄的 `VERSION`，以及每份 `SKILL.md` frontmatter 的 `metadata.version`。
 - 變更紀錄：本檔。
-- 更新檢查：`scripts/check_update.py`，只用標準函式庫，離線時不輸出也不擋。
+- 更新檢查：`scripts/check_update.py`，只用標準函式庫，離線時不擋。已是最新版就沒有輸出；
+  連不到 GitHub、完全沒有檢查到時印一行，讓 agent 分得出「不用更新」與「沒有檢查到」。
   單獨安裝的技能從 main 鏡像覆蓋；git clone 只在工作區乾淨且在 main 時 `git pull --ff-only`；
   整包安裝只提示。狀態檔在 `~/.aigo-v2-skills/`，與舊版 builder skill 的 `~/.aigo/` 分開。
   公開網址抓不到時改用 `gh api`。`resources/hooks/` 有 SessionStart hook 範本。
@@ -31,6 +32,18 @@
 - 授權與維護者文件：`LICENSE`（MIT）、`AGENTS.md`。
 - `aigo-worker-guide` 兩份超過 100 行的 reference 加了目錄。
 - 新增 `scripts/check_cli_refs.py`：對照 AI GO v2 原始碼檢查技能裡寫的 `aigo` 指令。
+
+合併前依 issue 16 補的部分（2026-12-17）：
+
+- 更新檢查與問題回報兩支腳本的訊息，每一則都說明現在的狀態、能不能先繼續、接下來做什麼。
+  回報腳本在送出失敗時明講「回報沒有送出」；請求已送出但沒有收到回應時，改說「不確定有沒有建立」並請先查清單。
+  憑證驗不過又沒有 curl 時，不再顯示原始的憑證錯誤。訊息裡的「BDD 骨架」「開單前查卡」改成白話。
+- 各技能開頭的共用區塊補一句：腳本印出其他訊息時照訊息寫的做。
+- `aigo-cli` 的指令對照表補上 `aigo update`（更新檢查會請使用者執行它），本文不再寫死頂層子命令的數量。
+  `aigo agent`、`aigo vault` 還沒有列進對照表。
+- 兩份 hook 範例的預設指令統一成 `python`，註解說明 macOS 與 Linux 改成 `python3`。
+- 2026-12-17 驗證：`aigo update --help` 與 26 個頂層子命令，用自行編譯的 CLI 在正式環境的租戶上確認過；
+  `check_cli_refs.py` 對 aigo-v2 `d3f784e` 通過。與主線 `32c175f` 試併後，測試與文件檢查都通過。
 
 驗證（2026-12-14，本機 Windows、Python 3.14）：
 

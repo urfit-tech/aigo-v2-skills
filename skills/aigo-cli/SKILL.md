@@ -15,7 +15,7 @@ metadata:
 <!-- aigo-skills:shared:begin -->
 > **技能版本 0.2.0**（本區塊由 `scripts/sync_shared.py` 產生，不要手改）。
 >
-> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔。
+> 1. **更新檢查**：本技能目錄下有 `scripts/check_update.py` 時，開始前先執行 `python scripts/check_update.py`（macOS、Linux 用 `python3`）。沒有輸出就繼續；回報已更新時重新讀取本檔；其他訊息照訊息寫的做，訊息說可以先繼續就繼續。
 > 2. **確認用對技能**：需求符合下列任一列時改用該技能。
 >
 >    | 要做的事 | 技能 |
@@ -251,4 +251,4 @@ aigo bootstrap --email admin@example.com --tenant-name acme --save
 
 - **若要撰寫非互動式 CI Worker 型別檢核、離線打包檢查、部署與日誌驗收腳本**：讀取 [`./examples/ci-worker-deploy.sh`](./examples/ci-worker-deploy.sh)。
 - **若要執行 Catalog v3 範本單次匯出、`kubectl diff/apply --server-side --field-manager aigo-catalog` 與人工確認流程**：讀取 [`./examples/catalog-template-rollout.sh`](./examples/catalog-template-rollout.sh)。
-- **需要查詢全域環境變數、全部 19 個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。
+- **需要查詢全域環境變數、各個頂層子命令、完整旗標與互斥規則字典時**：讀取 [`./references/command-reference.md`](./references/command-reference.md)。

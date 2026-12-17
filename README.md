@@ -43,7 +43,7 @@ ln -s /path/to/aigo-v2-skills ~/.gemini/config/plugins/aigo-skills
 版本以根目錄 [`VERSION`](./VERSION) 為準，每版的變更在 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 每份 `SKILL.md` 開頭都會要 agent 先執行該技能目錄下的 `scripts/check_update.py`。腳本只用 Python 標準函式庫，
-比對本機版本、GitHub main 的版本，以及本機 `aigo` CLI 內嵌的技能版本；離線或沒有新版時沒有輸出。
+比對本機版本、GitHub main 的版本，以及本機 `aigo` CLI 內嵌的技能版本；已是最新版時沒有輸出；連不到 GitHub、沒有檢查到時只印一行。
 
 | 安裝方式 | 有新版時 |
 | --- | --- |

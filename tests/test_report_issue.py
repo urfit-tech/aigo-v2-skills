@@ -177,6 +177,30 @@ class ReportTests(ReportBase):
         self.assertIn("429", out)
         self.assertIn("42", out)
         self.assertEqual(len(self.server.requests), 1)
+        self.assertIn("回報沒有送出", out)
+
+    def test_failure_before_the_ticket_says_nothing_was_sent(self):
+        with mock.patch.object(ri, "authenticate", side_effect=ri.Refused("連不到回報系統：down。確認網路後重試。")):
+            code, out = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
+        self.assertEqual(code, 1)
+        self.assertIn("回報沒有送出", out)
+        self.assertIn("重試", out)
+        self.assertEqual(self.server.tickets, [])
+
+    def test_lost_response_on_the_ticket_request_is_not_called_unsent(self):
+        real = ri.request
+
+        def flaky(method, path, *args, **kwargs):
+            if path == "/api/tickets":
+                raise ri.Refused("連不到回報系統：timed out。確認網路後重試。")
+            return real(method, path, *args, **kwargs)
+
+        with mock.patch.object(ri, "request", flaky):
+            code, out = self.run_cli(["--email", "dev@example.com", *GOOD, "--user-confirmed", "--site", "urfit"])
+        self.assertEqual(code, 1)
+        self.assertIn("不確定回報有沒有建立", out)
+        self.assertIn("list", out)
+        self.assertNotIn("回報沒有送出", out)
 
 
 class SiteKeyTests(ReportBase):

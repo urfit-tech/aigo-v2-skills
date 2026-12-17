@@ -83,6 +83,10 @@ class Refused(RuntimeError):
     """閘門拒收或回報系統拒絕；訊息直接印給 agent。"""
 
 
+class Unconfirmed(Refused):
+    """請求已送出但沒有收到回應：回報可能已經建立。"""
+
+
 def api_base() -> str:
     return os.environ.get("URFIT_TICKET_API", DEFAULT_API).rstrip("/")
 
@@ -114,13 +118,13 @@ def curl_request(method: str, url: str, data: bytes | None, content_type: str, t
         proc = subprocess.run(["curl", "--config", "-"], input="\n".join(config).encode("utf-8"),
                               capture_output=True, timeout=90)
     except (OSError, subprocess.SubprocessError) as err:
-        raise Refused(f"連不到回報系統：{err}") from err
+        raise Refused(f"連不到回報系統：{err}。確認網路後重試。") from err
     finally:
         if tmp:
             os.unlink(tmp)
     body, _, code = proc.stdout.rpartition(b"\n")
     if proc.returncode != 0 or not code.strip().isdigit():
-        raise Refused(f"連不到回報系統：{proc.stderr.decode('utf-8', 'replace').strip()[:200]}")
+        raise Refused(f"連不到回報系統：{proc.stderr.decode('utf-8', 'replace').strip()[:200]}。確認網路後重試。")
     return int(code), body
 
 
@@ -139,8 +143,13 @@ def request(method: str, path: str, payload: dict | None = None, token: str = ""
     except urllib.error.HTTPError as err:
         status, body, retry_header = err.code, err.read(), err.headers.get("Retry-After")
     except (urllib.error.URLError, OSError) as err:
-        if "CERTIFICATE_VERIFY_FAILED" not in str(err) or not shutil.which("curl"):
-            raise Refused(f"連不到回報系統：{err}") from err
+        if "CERTIFICATE_VERIFY_FAILED" in str(err) and not shutil.which("curl"):
+            raise Refused(
+                "連不到回報系統：這台電腦的 Python 驗不過回報系統的憑證，而且沒有 curl 可以改用。"
+                "安裝 curl 之後重試，或換一台電腦送出。"
+            ) from err
+        if "CERTIFICATE_VERIFY_FAILED" not in str(err):
+            raise Refused(f"連不到回報系統：{err}。確認網路後重試。") from err
         status, body = curl_request(method, api_base() + path, data, content_type, token)
         retry_header = None
     text = body.decode("utf-8", "replace")
@@ -244,13 +253,13 @@ def authenticate(email_arg: str | None) -> str:
     if status == 200:
         return data["access_token"]
     if status != 401:
-        raise Refused(f"回報系統登入失敗（HTTP {status}）：{text}")
+        raise Refused(f"回報系統登入失敗（HTTP {status}）：{text}。稍後重試；連續失敗就不是這台電腦的問題。")
     status, data, text = request("POST", "/api/auth/register", {
         "email": creds["email"], "password": creds["password"],
         "display_name": creds["display_name"], "contact_email": creds["contact_email"]})
     if status == 200:
         return data["access_token"]
-    raise Refused(f"回報帳號建立失敗（HTTP {status}）：{text}")
+    raise Refused(f"回報帳號建立失敗（HTTP {status}）：{text}。稍後重試；連續失敗就不是這台電腦的問題。")
 
 
 # === 閘門 ===
@@ -273,7 +282,7 @@ def check_bdd(args: argparse.Namespace, body: str) -> None:
         missing = [marker for marker in BDD_BODY_MARKERS if marker not in body]
     if missing:
         raise Refused(
-            f"拒收：缺「{'、'.join(missing)}」。回報用 BDD 骨架寫「嘗試做什麼、結果是什麼」：\n"
+            f"拒收：缺「{'、'.join(missing)}」。回報要分段寫「在什麼情境、做了什麼、結果是什麼」，不寫解法：\n"
             "  --given 情境　--when 操作　--then 結果　--expected 預期\n"
             "  用 --body 或 --body-file 時，內文須含「情境」「操作」「結果」三個段落。"
         )
@@ -369,7 +378,7 @@ def upload_images(token: str, paths: list) -> list:
             raise Refused(f"{path.name} 超過單張 8MB 上限")
         status, parsed, text = request("POST", "/api/uploads", token=token, raw=data, content_type=ctype)
         if status != 201:
-            raise Refused(f"截圖上傳失敗（HTTP {status}）：{text}")
+            raise Refused(f"截圖上傳失敗（HTTP {status}）：{text}。可以重試，或拿掉 --image 先送出文字。")
         keys.append(parsed["key"])
     return keys
 
@@ -382,13 +391,13 @@ def preflight(token: str, title: str, content: str, site_key: str) -> str:
         status, data, _ = request("POST", "/api/tickets/preflight",
                                   {"title": title, "content": content, "site_key": site_key}, token)
     except Refused as err:
-        print(f"開單前查卡略過（{err}）")
+        print(f"沒有查到是否已有相同的回報（{err}），照常送出")
         return ""
     if status != 200:
-        print(f"開單前查卡略過（HTTP {status}）")
+        print(f"沒有查到是否已有相同的回報（HTTP {status}），照常送出")
         return ""
     match = data.get("match") or {}
-    print(f"開單前查卡：{data.get('decision', 'none')} {match.get('title', '')}（僅記錄，仍照常送出）")
+    print(f"查既有的回報：{data.get('decision', 'none')} {match.get('title', '')}（只是記錄，照常送出）")
     return data.get("preflight_id") or ""
 
 
@@ -407,17 +416,37 @@ def cmd_submit(args: argparse.Namespace) -> int:
     site_key, site_source = resolve_site_key(args.site)
     print(f"site_key：{site_key}（來源：{site_source}）")
 
+    try:
+        return _send(args, title, content, site_key)
+    except Unconfirmed:
+        raise
+    except Refused as err:
+        # 走到這裡的失敗都發生在卡片建立之前，或是回報系統明確拒絕：明講沒有送出，使用者才知道要不要重來
+        raise Refused(
+            f"{err}\n回報沒有送出。內容沒有遺失：用同一個指令重試即可；"
+            "一直送不出去時，請使用者先用其他方式通知 AI GO 團隊。"
+        ) from err
+
+
+def _send(args: argparse.Namespace, title: str, content: str, site_key: str) -> int:
     token = authenticate(args.email)
     preflight_id = preflight(token, title, content, site_key)
     payload = {
         "title": title, "content": content, "source": "agent", "site_key": site_key,
         "client_msg_id": str(uuid.uuid4()), "attachments": upload_images(token, args.image or []),
     }
-    status, data, text = request(
-        "POST", "/api/tickets", {**payload, "preflight_id": preflight_id} if preflight_id else payload, token)
-    if preflight_id and status in (400, 409) and "preflight" in text:
-        payload["client_msg_id"] = str(uuid.uuid4())
-        status, data, text = request("POST", "/api/tickets", payload, token)
+    try:
+        status, data, text = request(
+            "POST", "/api/tickets", {**payload, "preflight_id": preflight_id} if preflight_id else payload, token)
+        if preflight_id and status in (400, 409) and "preflight" in text:
+            payload["client_msg_id"] = str(uuid.uuid4())
+            status, data, text = request("POST", "/api/tickets", payload, token)
+    except Refused as err:
+        # 請求已經送出、回應沒有回來：回報可能已經建立，不能說「沒有送出」
+        raise Unconfirmed(
+            f"{err}\n送出時連線中斷，不確定回報有沒有建立。"
+            "先執行 report_issue.py list 看有沒有這一筆；沒有再用同一個指令重送。"
+        ) from err
     if status != 201:
         raise Refused(f"回報失敗（HTTP {status}）：{text}")
     if preflight_id:
