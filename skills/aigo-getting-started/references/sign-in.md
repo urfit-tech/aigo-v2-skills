@@ -24,7 +24,7 @@ aigo login --passkey --email dev@example.com
 aigo login --email dev@example.com
 ```
 
-由本人在隱藏提示輸入密碼。若終端機無法隱藏輸入，請換終端機或用通行密鑰。按 `Ctrl+C` 取消後若提示仍在等待，按 Enter，確認指令已中斷。
+由本人在隱藏提示輸入密碼。若終端機無法隱藏輸入，請換終端機或用通行密鑰。按 `Ctrl+C` 即可取消。
 
 登入預設會保存該網址的登入狀態。若出現 `Invalid email or password`，先停止嘗試，核對租戶、信箱和登入方式。舊版能登入不代表 v2 已有密碼。
 

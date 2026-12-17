@@ -1,5 +1,11 @@
 # 變更紀錄
 
+## 0.5.2
+
+- Windows x64 可在禁止執行腳本的 PowerShell 中直接下載並核對 CLI，保留舊版和原有 PATH。
+- 登入時可用 `Ctrl+C` 直接取消隱藏輸入。
+- 文件檢查涵蓋 PowerShell 範例和以 `& $cli` 執行的指令。
+
 ## 0.5.1
 
 - Windows x64 可直接用 PowerShell 安裝、登入和更新 v2 CLI。新增保留舊版執行檔與 PATH 的做法。

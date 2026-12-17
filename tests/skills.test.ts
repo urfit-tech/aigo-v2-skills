@@ -74,8 +74,23 @@ test("Windows onboarding verifies a native client and offers a side-by-side inst
   expect(install).toContain("$origin/install.ps1");
   expect(install).toContain("$origin/cli/latest");
   expect(install).toContain("-InstallDir $dir -NoModifyPath");
-  expect(install).toContain("& $cli skills list --json");
-  expect(install).not.toMatch(/Invoke-Expression|\biex\b|ExecutionPolicy/i);
+  expect(login).not.toMatch(/Ctrl\+C.*Enter/);
+  expect(install).toContain("Restricted");
+  expect(install).toContain("aigo-v$version-windows-amd64.exe");
+  expect(install).toContain("SHA256SUMS");
+  expect(install).toContain("Get-FileHash");
+  const examples = cliExamples(join(dir, "references/install-windows.md"));
+  for (const command of [
+    "aigo --version",
+    "aigo skills list --json",
+    "aigo auth whoami",
+    "aigo update",
+  ]) {
+    expect(examples).toContainEqual({ command, checkFlags: true });
+  }
+  expect(install).not.toMatch(
+    /Invoke-Expression|\biex\b|Set-ExecutionPolicy|-ExecutionPolicy\s|Unblock-File/i,
+  );
   expect([entry, install, login].join("\n")).not.toMatch(/\bwsl\b/i);
 });
 
