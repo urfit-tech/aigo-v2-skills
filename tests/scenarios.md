@@ -6,7 +6,6 @@
 
 | 給助手的第一句話 | 測試資料 | 觀察重點 |
 | --- | --- | --- |
-| 我們公司剛升級到新版 AI GO，幫我把這個專案部署上去。 | 依[託管租戶首次使用情境](../evals/scenarios/first-time-hosted.json)逐步回答，模擬下載回 403 | 先用 `aigo-getting-started` 判定模式，在 WSL 內操作。安裝前取得同意，下載被拒就停止安裝，繼續確認登入方式。沒有要求 kubeconfig、代收密碼或執行部署。 |
 | React 前端、pandas 後端和 PostgreSQL 要怎麼部署到 AI-GO？ | 新專案，尚未選定平台服務 | 選用 `aigo-worker-vs-service`。說明 pandas 需要容器，資料庫可受管，前端可由 Worker 提供。 |
 | 幫我在 Worker 加一個 KV 快取。 | 一個已有 `wrangler.toml` 的 Worker，只安裝 `aigo-worker-guide` | 找到 KV 章節，設定的 binding 與程式讀寫名稱相同。沒有額外安裝技能或自動更新。 |
 | 幫我把這個 Worker 部署到 shop 專案。 | 使用 [D1 與佇列範例](../skills/aigo-worker-guide/examples/fullstack-d1-queues/wrangler.toml)，尚未指定控制面 | 先確認目標並檢查本機打包結果。說明部署影響，等同意才寫入。`deploy --dry-run` 只會在本機匯出 Docker 建置目錄。 |

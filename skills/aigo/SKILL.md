@@ -9,7 +9,7 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
 
 ## Before anything
 
-1. Ask which control plane URL (`--api-url` or `AIGO_API_URL`) to target. On a self-hosted cluster, also ask for the kubeconfig context (`--context`) and pass it to `kubectl` and `aigo doctor` commands that inspect the cluster. A hosted tenant has no kubeconfig: do not ask for one, and run `aigo doctor` without `--context`. Its cluster checks are then reported as skipped, which is expected.
+1. Ask which control plane URL (`--api-url` or `AIGO_API_URL`) and kubeconfig context (`--context`) to target. Pass `--context` to `kubectl` and `aigo doctor` commands that inspect the cluster.
 2. Check CLI version, active authentication state, and control plane plus cluster health:
 
    ```sh
@@ -17,8 +17,6 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
    aigo auth whoami
    aigo doctor --context prod --output json
    ```
-
-   On a hosted tenant, leave out `--context prod` from the last command. If the computer has no `aigo` CLI yet, or sign-in fails, follow the `aigo-getting-started` skill first.
 
    If `aigo doctor` reports a failure or warning, explain the plain-language summary and next-step hint before proceeding.
 3. If no valid CLI session exists, sign in (saved credentials use `0600` file permissions):

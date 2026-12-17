@@ -33,16 +33,11 @@ description: >-
 
 ## 2. 認證、環境檢查與本機主控台
 
-操作遠端專案前，先確認登入身分。還沒有 CLI、登入失敗，或不確定部署模式時，先看 `aigo-getting-started`。
-
-線上託管的租戶不需要 kubeconfig。執行 `aigo doctor` 時省略 `--context`，叢集檢查顯示略過是正常的。只有自管叢集才指定 kubeconfig context。
+操作遠端專案前，先確認登入身分。只有在檢查自管叢集時才需要 kubeconfig context。
 
 ```sh
 aigo --version
 aigo --api-url https://console.example.com auth whoami
-
-# 線上託管
-aigo --api-url https://console.example.com doctor --output json
 
 # 自管叢集
 aigo --api-url https://console.example.com doctor --context prod --output json
