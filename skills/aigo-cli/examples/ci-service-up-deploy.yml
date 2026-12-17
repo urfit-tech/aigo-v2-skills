@@ -1,0 +1,66 @@
+# Upload the repository with `aigo up`. The platform builds the image inside the
+# cluster, stores it in its own registry, and redeploys the Container Service.
+# No external registry, pull secret, or CPU architecture setting is needed.
+#
+# Settings:
+#   Environment secret  AIGO_TOKEN  token of a ServiceAccount with the deployer role,
+#     stored in the `production` environment whose deployment branches are limited
+#     to the default branch, so a workflow on another branch cannot read it.
+#   Variable  AIGO_API_URL  control-plane origin, without /api/v1
+#   Variable  AIGO_PROJECT  project slug
+#   Variable  AIGO_SERVICE  service name; the first run creates it
+#
+# On an existing Service, `aigo up` keeps secrets, env, resources, replicas, and
+# routes. Pass the same --dockerfile every run, keep --port equal to the
+# service port, and leave out --route-host.
+name: Deploy service with aigo up
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+    env:
+      AIGO_API_URL: ${{ vars.AIGO_API_URL }}
+      AIGO_PROJECT: ${{ vars.AIGO_PROJECT }}
+      AIGO_SERVICE: ${{ vars.AIGO_SERVICE }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install the aigo CLI that the control plane runs
+        run: |
+          installer="$RUNNER_TEMP/aigo-install.sh"
+          curl -fsS "$AIGO_API_URL/install" -o "$installer"
+          AIGO_INSTALL_DIR="$RUNNER_TEMP/aigo" AIGO_NO_MODIFY_PATH=1 \
+            sh "$installer" --api-url "$AIGO_API_URL"
+          echo "$RUNNER_TEMP/aigo" >> "$GITHUB_PATH"
+
+      - name: Upload, build, and deploy
+        env:
+          AIGO_TOKEN: ${{ secrets.AIGO_TOKEN }}
+        run: |
+          aigo up --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" \
+            --dockerfile Dockerfile --port 8080 . > "$RUNNER_TEMP/up.json"
+          build_id=$(grep -oE 'bld-[0-9a-f]+' "$RUNNER_TEMP/up.json" | head -n 1)
+          [ -n "$build_id" ] || { echo "aigo up started no build"; exit 1; }
+          echo "build $build_id"
+          for _ in $(seq 1 60); do
+            status=$(aigo git builds --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" |
+              jq -r --arg id "$build_id" '.items[] | select(.build_id == $id) | .status')
+            case "$status" in
+              succeeded) echo "build succeeded"; exit 0 ;;
+              failed) echo "build failed; open the build log in the console"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "build still $status after 10 minutes"
+          exit 1
