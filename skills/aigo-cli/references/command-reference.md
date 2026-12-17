@@ -26,6 +26,8 @@
 | `aigo bootstrap` | `--email <E>` `--tenant-name <N>` `[--password <P>]` `[--tenant-id <ID>]` `[--display-name <D>]` `[--bootstrap-token <T>]` `[--save \| --no-save]` | **寫入**：在未初始化叢集建立首個租戶與 `iam_admin` |
 | `aigo login` | `--email <E>` `[--password <P>]` `[--save \| --no-save]` | 登入控制面（`--save` 以 `0600` 儲存 session） |
 | `aigo auth whoami` | 無 | **唯讀**：顯示目前登入身分與 session 狀態 |
+| `aigo auth forgot-password` | `--email <E>` | 本人申請復原信。受理不保證寄達，未啟用信箱復原時請聯絡管理員。 |
+| `aigo auth reset-password` | 無 | 本人在終端機依提示輸入驗證碼和新密碼，完成後重新登入。 |
 | `aigo auth step-up` | `[--no-browser]` `[--timeout-secs 300]` | 在瀏覽器完成 AAL3 Passkey 硬體金鑰升階驗證 |
 
 ### Worker 開發、型別與資料管理
@@ -61,7 +63,7 @@
 | --- | --- | --- |
 | `aigo logs` | `--project <P>` `(--service <NAME> \| --pod <POD>)` `[--container <C>]` `[--previous]` `[--timestamps]` `[--tail 100]` `[-f/--follow]` | **唯讀**：查詢或即時追蹤服務、Worker、資料庫或 Pod 日誌 |
 | `aigo connect` | `--project <P>` `(--target <NAME> \| --pod <POD>)` `[--port <N>]` `[--listen <IP:PORT>]` `[--step-up]` `[--no-browser]` | **需 AAL3**：建立連往內部資料庫或服務的安全本機通道 |
-| `aigo doctor` | `[-c <MANIFEST>... [-e <ENV>]]` `[--kubeconfig <PATH>]` `[--context <CTX>]` `[--namespace aigo-system]` `[--output text\|json \| --json]` `[--timeout-secs 10]` | **唯讀**：有 `-c` 檢查本機 Worker 打包；無 `-c` 檢查控制面與 K8s 叢集健康 |
+| `aigo doctor` | `[-c <MANIFEST>... [-e <ENV>]]` `[--kubeconfig <PATH>]` `[--context <CTX>]` `[--namespace aigo-system]` `[--output text\|json \| --json]` `[--timeout-secs 10]` | **唯讀**。有 `-c` 時檢查本機 Worker 打包。無 `-c` 時檢查控制面，未指定 context 也可能使用預設的 Kubernetes 連線。 |
 | `aigo ui` | `[--context <CTX>]` `[--kubeconfig <PATH>]` `[--offline/--demo]` `[--demo-tenant-plan free\|...]` `[--seed-demo[=true\|false]]` `[--listen 127.0.0.1:8080]` `[--no-browser]` `[--state-dir <DIR>]` `[--database-url <URL>]` | 啟動本機內嵌 Web Console（`--offline` 與真實叢集參數互斥） |
 | `aigo billing` | `status` / `set-cap (--usd <AMOUNT> \| --unlimited)` | `status` 唯讀；`set-cap` **需 AAL3** 修改月度硬性花費上限 |
 | `aigo marketplace` | `list` / `install-addon --project <P> --addon <ID> [--plan starter]` / `publish --id <ID> --name <N> --blueprint <PATH> [--category blueprint] [--description <D>] [--price-usd 0] [--public]` | 瀏覽市集、安裝受管 Add-on（自動注入加密 Secret）或發布 Blueprint 範本 |

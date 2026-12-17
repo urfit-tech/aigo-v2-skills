@@ -15,16 +15,16 @@ description: >-
 
 ## 1. 操作前安全守則（必讀）
 
-1. **先確認目標控制面與叢集 Context**：
-   - `--api-url`（或環境變數 `AIGO_API_URL`）未設定時預設連線 `http://127.0.0.1:8080`。對遠端環境操作前，務必確認目標控制面網址、`--project` 名稱，以及檢視 K8s 時使用的 `--context`。
+1. **確認控制面與專案**
+   - 未指定 `--api-url` 或 `AIGO_API_URL` 時，預設連線 `http://127.0.0.1:8080`。遠端操作前，核對租戶網址、登入身分和 `--project`。只有檢查自管叢集才詢問 `--context`。
 2. **遠端寫入命令會立即套用（無互動式 `[y/N]` 暫停）**：
    - `aigo deploy`（不含 `--dry-run` 與 `--export-blueprint`）、`aigo up`、`aigo git rebuild` / `deploy-build` / `auto-deploy`、`aigo ports open` / `close`、`aigo billing set-cap`、`aigo marketplace install-addon` / `publish` 執行時會向控制面送出 `plan` 並**自動接著提交 `plan_token` 完成 `apply`**。
    - **執行任何遠端寫入命令前，必須先向使用者說明變更對象與影響並取得明確同意**。若需在不套用的前提下預覽遠端控制面 diff、warnings 與風險，請先呼叫 `POST /api/v1/projects/{project}/plan` 或先以 `aigo deploy --project <p> --export-blueprint` 讀取現況。
 3. **區分兩個常被誤解的旗標**：
    - `aigo deploy --dry-run [--outdir ./out]`：**僅限本機 Worker 匯出獨立 Docker 建置目錄**（完全不連線控制面、免填 `--project`，且不可搭配 `--service`、`--compose`、`--blueprint`），不是遠端部署預覽。
-   - `aigo doctor`：**不加 `-c`** 時檢查遠端控制面與 Kubernetes 叢集健康狀態；**加上 `-c wrangler.toml`** 時改為離線檢查本機 Worker 設定與靜態打包。
+   - `aigo doctor` 加上 `-c wrangler.toml` 時離線檢查本機 Worker 設定與靜態打包。省略 `-c` 時會檢查控制面，也可能連到本機設定的 Kubernetes 叢集。
 4. **密鑰不落地、不外洩**：
-   - 切勿在命令列直接傳遞明文密碼（請用互動輸入或環境變數如 `AIGO_PASSWORD`），亦不可將 `.dev.vars`、Secret 明文或 Token 印到輸出中。
+   - 密碼、驗證碼與重設連結由本人處理。不要代收或把明文密碼放在命令列，也不要輸出 `.dev.vars`、Secret 明文或 token。
    - `aigo deploy --secret <NAME>` **只接受平台已存在的 Project Secret 鍵名**（`secret_refs`），不接受 `KEY=VALUE`。
 5. **AAL3 高權限驗證**：
    - `aigo connect`、`aigo ports open`、`aigo ports close`、`aigo billing set-cap` 及揭露機密要求 **AAL3 Passkey 驗證**。先執行 `aigo auth step-up`（或在支援的命令加 `--step-up`），交由使用者本人在瀏覽器完成硬體金鑰／Passkey 驗證。
@@ -33,19 +33,20 @@ description: >-
 
 ## 2. 認證、環境檢查與本機主控台
 
-操作遠端專案前，先確認登入身分。只有在檢查自管叢集時才需要 kubeconfig context。
+以下用 `https://console.example.com` 示範，執行前換成已確認的租戶網址。第一次使用或登入失敗時，可依 `aigo-getting-started` 的引導操作。以 `auth whoami` 的 `tenant_id` 和 `roles` 核對租戶和權限，不符就停止。
 
 ```sh
-aigo --version
 aigo --api-url https://console.example.com auth whoami
-
-# 自管叢集
-aigo --api-url https://console.example.com doctor --context prod --output json
 ```
 
-- **一般登入**（憑證以 `0600` 權限儲存於本機）：
+- **尚未登入**時，由本人在終端機登入，再查一次身分。若登入失敗，依[帳號復原指令](./references/command-reference.md#認證與初始化)處理。
   ```sh
-  aigo --api-url https://console.example.com login --email dev@example.com --save
+  aigo --api-url https://console.example.com login --email dev@example.com
+  ```
+- **線上託管**（`cloud_saas`、`managed_dedicated`）不需要 kubeconfig。若沒有預設叢集連線，可用 `aigo --api-url https://console.example.com doctor --output json` 診斷控制面。叢集檢查略過是正常的。若電腦已有其他叢集設定，僅核對登入身分，避免連到無關叢集。
+- **自管叢集**（`self_hosted`）需要檢查 Kubernetes 時才指定已確認的 context。
+  ```sh
+  aigo --api-url https://console.example.com doctor --context prod --output json
   ```
 - **AAL3 Passkey 升階驗證**：
   ```sh
@@ -53,7 +54,7 @@ aigo --api-url https://console.example.com doctor --context prod --output json
   ```
 - **啟動內嵌本機 Web Console**：
   ```sh
-  # 連接指定 kubeconfig context
+  # 自管叢集，連接已確認的 kubeconfig context
   aigo ui --context prod
 
   # 啟動純離線展示沙箱（不接觸真實叢集）
@@ -186,6 +187,8 @@ aigo marketplace install-addon --project shop --addon postgres-pro --plan starte
 ---
 
 ## 6. Catalog 範本、叢集基礎設施元件與自架安裝
+
+線上託管租戶可透過控制面查詢範本和元件。以下需要 `kubectl` 的步驟與自架安裝只適用於有叢集權限的自管環境。
 
 ### 6.1 匯出與套用 Catalog v3 應用範本 / 基礎設施元件
 

@@ -5,26 +5,25 @@ description: Operate AI-GO with the aigo CLI and kubectl. Use for cluster diagno
 
 # AI-GO Operations
 
-AI-GO manages tenant workloads and self-hosted clusters. Every project maps to an isolated Kubernetes namespace. You act with the person's own CLI session and kubeconfig rights, so every mutation requires their explicit approval.
+AI-GO manages tenant workloads and self-hosted clusters. Every project maps to an isolated Kubernetes namespace. Get explicit approval before each mutation.
 
 ## Before anything
 
-1. Ask which control plane URL (`--api-url` or `AIGO_API_URL`) and kubeconfig context (`--context`) to target. Pass `--context` to `kubectl` and `aigo doctor` commands that inspect the cluster.
-2. Check CLI version, active authentication state, and control plane plus cluster health:
+1. Confirm the control plane URL and target project. Use the confirmed origin in `AIGO_API_URL` or pass `--api-url` on every command. If the deployment type is unclear, check its public `/api/v1/system/mode` endpoint. Stop if the response does not identify a supported mode.
+2. Verify that the CLI lists both `aigo` and `aigo-install`, then check the signed-in tenant and roles.
 
    ```sh
-   aigo --version
+   aigo skills list --json
    aigo auth whoami
-   aigo doctor --context prod --output json
    ```
 
-   If `aigo doctor` reports a failure or warning, explain the plain-language summary and next-step hint before proceeding.
-3. If no valid CLI session exists, sign in (saved credentials use `0600` file permissions):
+   If the CLI is missing or incompatible, stop and confirm the v2 executable path. If sign-in is required, have the person run the following in their own terminal, then repeat `aigo auth whoami`. Never collect passwords or reset codes. Stop if `tenant_id` differs from the intended tenant.
 
    ```sh
    aigo login --email dev@example.com --save
    ```
 
+3. For hosted tenants (`cloud_saas` or `managed_dedicated`), use control plane commands only. Skip all Kubernetes steps and never request kubeconfig. For `self_hosted`, confirm the kubeconfig context only when cluster access is needed.
 4. High-privilege actions (`aigo connect`, `aigo ports open`, `aigo ports close`, `aigo billing set-cap`, secret reveals) require AAL3 passkey verification. Start step-up and let the person complete passkey approval on their own device:
 
    ```sh
@@ -36,7 +35,6 @@ AI-GO manages tenant workloads and self-hosted clusters. Every project maps to a
 Read freely with read-only commands before proposing changes:
 
 ```sh
-aigo doctor --context prod --output text
 aigo logs --project shop --service api --tail 100 --timestamps
 aigo logs --project shop --service api --follow
 aigo ports list --project shop
@@ -47,9 +45,12 @@ aigo marketplace list
 aigo billing status
 ```
 
-To inspect the cluster in the embedded local web console:
+For hosted diagnostics, use `aigo doctor --output json` only in an environment without a default Kubernetes connection. Even without `--context` the CLI can use local cluster settings. Skipped cluster checks are expected on a hosted tenant.
+
+For self-hosted cluster diagnostics or the local web console, replace `prod` with the confirmed context. Explain warnings and failures before making changes.
 
 ```sh
+aigo doctor --context prod --output json
 aigo ui --context prod
 ```
 
@@ -59,7 +60,7 @@ To open an AAL3-verified tunnel to an internal database or service:
 aigo connect --project shop --target postgres --port 5432 --step-up
 ```
 
-For raw Kubernetes inspection, use read-only `kubectl get`, `kubectl describe`, and `kubectl logs --context <context>`.
+For self-hosted Kubernetes inspection, pass the confirmed `--context` to each read-only `kubectl get`, `kubectl describe` or `kubectl logs` command.
 
 ## Control plane deployments (plan -> apply)
 
@@ -83,9 +84,9 @@ Common deployment commands:
   aigo dev --manifest wrangler.toml
   ```
 
-After applying a deployment, verify health and logs with `aigo doctor` and `aigo logs`.
+After deployment, check `aigo logs` and use the diagnostics appropriate to the deployment mode.
 
-## Exporting and applying catalog templates and components
+## Exporting and applying catalog templates and components on self-hosted clusters
 
 Every raw Kubernetes write goes through one exported file, a server-side diff the person approves, and a server-side apply of that exact file.
 
@@ -157,7 +158,7 @@ aigo skills show aigo-install
 
 ## Stop and ask
 
-- Any choice the person has not made: versions, input values, domains, replica counts, storage sizes, target project, or kubeconfig context.
+- Missing versions, input values, domains, replica counts, storage sizes, target project or, for self-hosted cluster operations, kubeconfig context.
 - Any plan or diff that deletes an object, scales to zero, removes a domain, opens a public L4 port, or clears protection finalizers. State clearly what will be affected or lost.
 - Any object whose `metadata.managedFields` names Helm, Argo CD, or Flux: those controllers reconcile over direct edits. Ask whether to update the upstream chart or GitOps source instead.
 - Any Secret value or bearer token: never print, log, or paste plaintext secrets. Reference Secret key names only.

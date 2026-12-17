@@ -1,11 +1,11 @@
 ---
 name: aigo-install
-description: Install AI-GO on a Linux server or existing Kubernetes cluster with aigo install, aigo bootstrap, and aigo doctor. Use when the person asks to install or set up AI-GO.
+description: Install a self-hosted AI-GO control plane on a Linux server or an existing Kubernetes cluster. Use for server installation and bootstrap. Exclude hosted tenant sign-in and local CLI setup.
 ---
 
 # Install AI-GO
 
-Use `aigo install` to generate deterministic installation manifests and scripts rather than writing Kubernetes YAML from memory.
+Confirm the person intends to run their own control plane. If they already have a hosted tenant URL, stop here and help them connect the CLI to that tenant. Use `aigo install` to generate installation manifests and scripts for self-hosted deployments.
 
 ## How to work
 
