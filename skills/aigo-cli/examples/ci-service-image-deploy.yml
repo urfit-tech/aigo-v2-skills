@@ -1,0 +1,45 @@
+# Build an image with aigo-builder in GitHub Actions, then point an existing
+# Container Service at it through the control-plane API.
+#
+# Repository settings:
+#   Secret    AIGO_TOKEN    token of a ServiceAccount with the deployer role
+#   Variable  AIGO_API_URL  control-plane origin, without /api/v1
+#   Variable  AIGO_PROJECT  project slug
+#   Variable  AIGO_SERVICE  name of a Service that already exists
+name: Publish service image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+    uses: urfit-tech/aigo-builder/.github/workflows/build-and-push.yml@v0.1.0
+    with:
+      # Match the node architecture. AWS-managed dedicated tenants run arm64.
+      architecture: arm64
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Update the service image
+        env:
+          AIGO_API_URL: ${{ vars.AIGO_API_URL }}
+          AIGO_PROJECT: ${{ vars.AIGO_PROJECT }}
+          AIGO_SERVICE: ${{ vars.AIGO_SERVICE }}
+          AIGO_TOKEN: ${{ secrets.AIGO_TOKEN }}
+          IMAGE: ${{ needs.publish.outputs.image }}
+        # The response holds the whole project view, so it is not printed.
+        run: |
+          curl -fsS -o /dev/null -X PATCH \
+            "$AIGO_API_URL/api/v1/projects/$AIGO_PROJECT/services/service/$AIGO_SERVICE/settings" \
+            -H "Authorization: Bearer $AIGO_TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg image "$IMAGE" '{image: $image}')"

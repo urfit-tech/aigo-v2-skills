@@ -1,5 +1,9 @@
 # 變更紀錄
 
+## 0.5.1
+
+- 新增 GitHub Actions 範例：用 aigo-builder 建 Container Service 映像，再透過 API 更新服務的 `image`。說明節點架構要對上，AWS 代管專屬租戶用 `arm64`。
+
 ## 0.5.0
 
 - 移除自架平台的安裝技能。其餘六個技能仍涵蓋本機 CLI 安裝、租戶登入、開發、部署與維運。

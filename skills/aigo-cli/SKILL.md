@@ -245,4 +245,5 @@ aigo auth whoami
 ## 7. 進階參考與自動化腳本範本
 
 - [CI Worker 部署](./examples/ci-worker-deploy.sh) 會在身分、型別與打包檢查通過後直接部署並查日誌。只在已核准的部署 job 執行，為該 job 指定 `AIGO_API_URL`、`AIGO_PROJECT` 和對應的 `AIGO_TOKEN`。內部服務設定 `AIGO_ACCESS_GATED=true`。
+- [CI Service 映像部署](./examples/ci-service-image-deploy.yml) 用 GitHub Actions 呼叫 `urfit-tech/aigo-builder` 建映像並推到該 repo 的 GHCR，再以 `PATCH /api/v1/projects/{project}/services/service/{name}/settings` 把既有 Container Service 的 `image` 換成帶 digest 的新映像。這支 API 只更新、不新建服務，先在 console 或 `aigo deploy --image` 建好服務。`architecture` 要對上節點：AWS 代管專屬租戶的機型全是 Graviton，設 `arm64`；自架環境先跑 `kubectl get nodes -L kubernetes.io/arch` 確認。設錯架構時 Pod 會 CrashLoopBackOff、結束碼 255 且沒有日誌。GHCR package 預設 private，叢集要拉得到須設成 public 或在服務設定 `image_pull_secrets`。`AIGO_TOKEN` 用 deployer 角色的 ServiceAccount 權杖，效期設短。
 - [自管叢集 Catalog 部署](./examples/catalog-template-rollout.sh) 需要 `AIGO_API_URL` 和 `KUBE_CONTEXT`。先確認兩者指向同一環境。重新執行時，核對已匯出檔案的專案、網域及內容後才設 `REUSE_EXPORT=true`。改用新參數時另指定空的 `OUT_FILE` 路徑。
