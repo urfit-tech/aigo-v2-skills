@@ -1,11 +1,16 @@
 # Build an image with aigo-builder in GitHub Actions, then point an existing
 # Container Service at it through the control-plane API.
 #
-# Repository settings:
-#   Secret    AIGO_TOKEN    token of a ServiceAccount with the deployer role
+# Settings:
+#   Environment secret  AIGO_TOKEN  token of a ServiceAccount with the deployer role,
+#     stored in the `production` environment whose deployment branches are limited
+#     to the default branch, so a workflow on another branch cannot read it.
 #   Variable  AIGO_API_URL  control-plane origin, without /api/v1
 #   Variable  AIGO_PROJECT  project slug
 #   Variable  AIGO_SERVICE  name of a Service that already exists
+#
+# A successful PATCH means the change was applied, not that the new Pods are
+# healthy. Check the rollout afterwards.
 name: Publish service image
 on:
   workflow_dispatch:
@@ -27,6 +32,7 @@ jobs:
   deploy:
     needs: publish
     runs-on: ubuntu-24.04
+    environment: production
     permissions: {}
     steps:
       - name: Update the service image
@@ -36,10 +42,12 @@ jobs:
           AIGO_SERVICE: ${{ vars.AIGO_SERVICE }}
           AIGO_TOKEN: ${{ secrets.AIGO_TOKEN }}
           IMAGE: ${{ needs.publish.outputs.image }}
-        # The response holds the whole project view, so it is not printed.
+        # A successful response holds the whole project view, so it is printed
+        # only on failure.
         run: |
-          curl -fsS -o /dev/null -X PATCH \
+          curl -sS --fail-with-body -o response.json -X PATCH \
             "$AIGO_API_URL/api/v1/projects/$AIGO_PROJECT/services/service/$AIGO_SERVICE/settings" \
             -H "Authorization: Bearer $AIGO_TOKEN" \
             -H 'Content-Type: application/json' \
-            -d "$(jq -n --arg image "$IMAGE" '{image: $image}')"
+            -d "$(jq -n --arg image "$IMAGE" '{image: $image}')" \
+            || { cat response.json; exit 1; }
