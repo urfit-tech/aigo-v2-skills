@@ -23,7 +23,7 @@ v2 沒有逐 App 的協作者。權限由租戶層的角色決定，一個成員
 | --- | --- |
 | 在「權限與 SSO」（`/iam`）查看自訂角色和服務帳號 | `iam_admin`、`cluster_admin`，或含 `view_iam` 的自訂角色 |
 | 建立、修改、刪除自訂角色 | `iam_admin`、`cluster_admin`，或含 `manage_iam` 的自訂角色，加上 AAL3 |
-| 在「成員」（`/members`）邀請成員、編輯權限、建立設定連結 | 同上，加上 AAL3 |
+| 在「成員」（`/members`）邀請成員、編輯權限、建立設定連結 | 同上 |
 
 - 只有 `deployer` 或 `viewer` 的成員打開 `/iam` 會看到錯誤，這是正常的權限拒絕。
 - 沒有通行密鑰就無法升階，即使有 `iam_admin` 也不能改角色。先在主控台的「帳號與工作階段」（`/account`）註冊通行密鑰。
@@ -43,9 +43,11 @@ v2 沒有逐 App 的協作者。權限由租戶層的角色決定，一個成員
 6. 按「建立自訂角色（AAL3）」。
 7. 到 `/members`，在該成員按「編輯權限」，加上新角色，並**移除 `deployer`**。保留 `deployer` 時，成員仍能部署所有專案。成員至少要有一個角色。
    - 邀請新成員時，表單預設勾選 `deployer`，沒指定角色的邀請也會給 `deployer`。邀請時就改選自訂角色並取消 `deployer`。
+   - 透過 SSO 第一次登入或 SCIM 建立的成員，預設也是 `deployer`，建立後同樣要改。
+   - 主控台只對有內建 `iam_admin` 或 `cluster_admin` 的人列出自訂角色。只靠自訂角色管理 IAM 的人，在這一步選不到自訂角色。
 8. 請成員執行 `aigo auth whoami`，確認 `roles` 已更新。未更新時請成員重新登入。
 
-這個角色涵蓋日常的修改和部署。成員若要用 `aigo connect` 或查看機密值，角色需另加 `open_terminal` 或 `read_secret`，使用時也要升階。主控台表單沒有提供開關公開連接埠和刪除專案這兩個動作，這兩件事仍由 `deployer`、`iam_admin` 或 `cluster_admin` 處理。
+這個角色涵蓋日常的修改和部署。成員若要用 `aigo connect` 或查看機密值，角色需另加 `open_terminal` 或 `read_secret`，使用時也要升階。主控台表單沒有提供開關公開連接埠和刪除專案這兩個動作，開關公開連接埠仍由 `deployer`、`iam_admin` 或 `cluster_admin` 處理，刪除專案仍由 `deployer` 或 `cluster_admin` 處理。
 
 ## 服務帳號與 CI
 
