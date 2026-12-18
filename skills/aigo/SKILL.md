@@ -70,6 +70,8 @@ aigo pull --project shop --worker inventory --outdir ./inventory-copy
 
 Pull writes the deployed files and the current `wrangler.toml` without executing code or overwriting an existing path. The manifest can change independently of the bundle. Pull cannot recover original source files omitted from the deployment. Project secrets stay on the platform, but files may contain hardcoded values. Review the files before running or sharing them. Check routes, access controls and `--secret` names before proposing a redeploy.
 
+For a Worker group, keep the downloaded files for inspection. The merged manifest cannot reproduce the original bindings. Both deploy and dry-run stop before building. Use the original project and pass `-c` for each manifest, primary Worker first.
+
 ## Control plane deployments (plan -> apply)
 
 Control plane writes follow `Read Live -> Pure Plan -> Dry-Run -> Guarded Apply`. API mutations (`POST /api/v1/projects/{project}/plan` followed by `POST /api/v1/projects/{project}/apply` with the returned `plan_token`) compute exact diffs, warnings, and risk before applying. Always show planned changes, warnings, and risk to the person and wait for a clear yes before deploying.

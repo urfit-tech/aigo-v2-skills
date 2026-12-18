@@ -72,6 +72,8 @@ aigo pull --project shop --worker inventory --outdir ./inventory-copy
 
 下載不會執行程式。平台只提供 Secret 鍵名，執行或分享前仍應檢查檔案是否含有直接寫入的敏感值。重新部署前請核對網域、存取限制和 `--secret` 綁定。
 
+多個 Worker 合併部署時，下載包保留所有已部署檔案，但合併後的設定無法還原原始服務綁定。`deploy` 和 `--dry-run` 會在建置前停止。請回到原始專案，用 `-c` 依序指定主 Worker 和各個相依 Worker 的設定檔。
+
 ### 本機開發
 
 在包含 `wrangler.toml` / `wrangler.jsonc` 的目錄執行（離線命令預設使用 `.aigo/` 狀態目錄，與 `aigo dev` 共用本地狀態）：
