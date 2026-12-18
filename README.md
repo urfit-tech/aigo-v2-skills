@@ -7,6 +7,7 @@
 | 想做的事 | 技能 | 可以這樣問 |
 | --- | --- | --- |
 | 安裝 CLI、第一次登入或從舊版升級 | [`aigo-getting-started`](./skills/aigo-getting-started/SKILL.md) | 我有租戶網址，怎麼在 Windows 上登入，又能保留舊版 CLI？ |
+| 查角色權限、讓成員只改特定專案 | [`aigo-getting-started`](./skills/aigo-getting-started/SKILL.md) | 怎麼讓同事只能部署這個專案？ |
 | 選擇部署方式 | [`aigo-worker-vs-service`](./skills/aigo-worker-vs-service/SKILL.md) | React 前端、pandas 後端和 PostgreSQL 要怎麼部署？ |
 | 開發或除錯 Worker | [`aigo-worker-guide`](./skills/aigo-worker-guide/SKILL.md) | 幫這個 Worker 加上 KV 快取，並在本機測試。 |
 | 搬遷舊版 Custom App | [`aigo-custom-app-migration`](./skills/aigo-custom-app-migration/SKILL.md) | 先盤點這個 Builder App 的 Python Actions 和資料表，再評估怎麼搬。 |

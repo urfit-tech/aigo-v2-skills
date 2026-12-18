@@ -1,6 +1,6 @@
 ---
 name: aigo-getting-started
-description: 安裝 AI-GO v2 CLI、從舊版切換、首次登入租戶或排除登入錯誤時使用。
+description: 安裝 AI-GO v2 CLI、從舊版切換、首次登入租戶、排除登入錯誤，或查詢角色權限、讓成員只能改特定專案（取代舊版 App 協作者）時使用。
 ---
 
 # 用 CLI 登入 AI-GO v2
@@ -33,7 +33,7 @@ aigo auth whoami
 ```
 
 - `tenant_id`、`principal_id` 和 `roles` 都符合才繼續原任務。部署需另經同意。
-- 收到 403 時先查權限。連線或 TLS 錯誤先查網址與憑證。
+- 收到 403 時先查權限，對照[角色與權限](./references/roles-and-permissions.md)。連線或 TLS 錯誤先查網址與憑證。
 
 ## 未登入或收到 401
 
@@ -43,3 +43,7 @@ aigo auth whoami
 - 密碼用 `aigo login --email dev@example.com`，依提示輸入。
 
 登入後重跑 `aigo auth whoami`。失敗時參考[登入與帳號復原](./references/sign-in.md)。勿索取密碼、驗證碼、權杖或連結。
+
+## 權限與協作者
+
+v2 沒有逐 App 的協作者，權限由租戶層角色決定。要讓某人只能改特定專案、查內建角色能做什麼，或開 `/iam` 出現錯誤時，讀[角色與權限](./references/roles-and-permissions.md)。建立角色和改成員角色需要 `iam_admin` 加通行密鑰升階，由本人在主控台操作。

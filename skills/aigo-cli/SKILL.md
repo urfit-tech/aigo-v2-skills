@@ -28,6 +28,9 @@ description: >-
    - `aigo deploy --secret <NAME>` **只接受平台已存在的 Project Secret 鍵名**（`secret_refs`），不接受 `KEY=VALUE`。
 5. **AAL3 高權限驗證**：
    - `aigo connect`、`aigo ports open`、`aigo ports close`、`aigo billing set-cap` 及揭露機密要求 **AAL3 Passkey 驗證**。先執行 `aigo auth step-up`（或在支援的命令加 `--step-up`），交由使用者本人在瀏覽器完成硬體金鑰／Passkey 驗證。
+6. **角色與權限**：
+   - CLI 沒有角色或成員指令。收到 403 時用 `aigo auth whoami` 看 `roles`，再請租戶管理員在主控台調整。
+   - 內建 `deployer` 涵蓋租戶內所有專案。只能改特定專案時，由有 `iam_admin` 和通行密鑰的管理員在 `/iam` 建立限定專案的自訂角色（`view`、`propose_change`、`deploy`，需要時加 `read_logs`），到 `/members` 指派並移除 `deployer`。角色權限會疊加。完整步驟見 `aigo-getting-started` 技能的角色與權限參考。
 
 ---
 
