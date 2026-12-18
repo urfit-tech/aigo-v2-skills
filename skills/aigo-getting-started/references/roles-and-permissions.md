@@ -15,15 +15,15 @@ v2 沒有逐 App 的協作者。權限由租戶層的角色決定，一個成員
 
 - `deployer` 沒有專案範圍。只要成員保有 `deployer`，就能部署租戶內每個專案。
 - `iam_admin` 和 `cluster_admin` 都不能部署，`iam_admin` 也不能讀日誌。管理員要部署，需另有 `deployer` 或自訂角色。
-- AAL3 指 5 分鐘內用通行密鑰完成的升階驗證。主控台按「提升至 AAL3」，CLI 執行 `aigo auth step-up`，由本人在瀏覽器核准。
+- AAL3 指 5 分鐘內用通行密鑰（Passkey）完成的升階驗證。主控台按「提升至 AAL3」，CLI 執行 `aigo auth step-up`，由本人在瀏覽器核准。
 
 ## 誰能管理角色
 
 | 操作 | 需要 |
 | --- | --- |
-| 在「權限與 SSO」（`/iam`）查看自訂角色和服務帳號 | `iam_admin` 或 `cluster_admin` |
-| 建立、修改、刪除自訂角色 | `iam_admin` 或 `cluster_admin`，加上 AAL3 |
-| 在「成員」（`/members`）邀請成員、編輯權限、建立設定連結 | `iam_admin` 或 `cluster_admin`，加上 AAL3 |
+| 在「權限與 SSO」（`/iam`）查看自訂角色和服務帳號 | `iam_admin`、`cluster_admin`，或含 `view_iam` 的自訂角色 |
+| 建立、修改、刪除自訂角色 | `iam_admin`、`cluster_admin`，或含 `manage_iam` 的自訂角色，加上 AAL3 |
+| 在「成員」（`/members`）邀請成員、編輯權限、建立設定連結 | 同上，加上 AAL3 |
 
 - 只有 `deployer` 或 `viewer` 的成員打開 `/iam` 會看到錯誤，這是正常的權限拒絕。
 - 沒有通行密鑰就無法升階，即使有 `iam_admin` 也不能改角色。先在主控台的「帳號與工作階段」（`/account`）註冊通行密鑰。
@@ -37,16 +37,19 @@ v2 沒有逐 App 的協作者。權限由租戶層的角色決定，一個成員
 
 1. 用通行密鑰登入，按「提升至 AAL3」。
 2. 開啟 `/iam` 的「自訂角色」。角色 ID 用小寫英數、`-` 或 `_`，首尾須是英數，不能用內建角色名，例如 `shop-dev`。填上顯示名稱。
-3. 勾選 `view`、`propose_change`、`deploy`。需要看日誌再加 `read_logs`。只勾專案層動作，`view_iam`、`manage_iam` 等租戶層動作不能和專案範圍並用。
-4. 在專案範圍勾選目標專案，或填入專案 ID。專案 ID 是 `aigo projects list --json` 的 `id`。**留空表示所有專案**。
-5. 「此角色授予的每項動作皆須使用 Passkey AAL3」通常不勾。勾選後，這個角色的每項動作（包括部署和讀日誌）都要先升階，服務帳號也無法使用。只在角色只給有通行密鑰的人、且動作敏感時勾選。讀機密、開終端機等動作不論是否勾選都需要 AAL3。
+3. 勾選 `view`、`propose_change`、`deploy`。表單預設已勾 `view` 和 `read_logs`，不給看日誌就取消 `read_logs`。只勾專案層動作：勾了 `view_iam`、`manage_iam` 等租戶層動作，表單會清空並停用專案範圍，整個角色變成涵蓋所有專案。
+4. 在專案範圍勾選目標專案，或填入專案 ID。專案 ID 是 `aigo projects list --json` 的 `id`。**留空表示所有專案**。成員要自己建立新專案時，先把新專案的 ID 填進範圍，否則無權建立。
+5. 「此角色授予的每項動作皆須使用 Passkey AAL3」通常不勾。勾選後，這個角色的每項動作（包括部署和讀日誌）都要先升階，服務帳號也無法使用。只在角色只給有通行密鑰的人、且動作敏感時勾選。讀機密、開終端機等動作不論是否勾選都需要 AAL3。勾選後未升階時，部署會直接回 403，不會提示需要 AAL3，請成員先升階再試。
 6. 按「建立自訂角色（AAL3）」。
 7. 到 `/members`，在該成員按「編輯權限」，加上新角色，並**移除 `deployer`**。保留 `deployer` 時，成員仍能部署所有專案。成員至少要有一個角色。
+   - 邀請新成員時，表單預設勾選 `deployer`，沒指定角色的邀請也會給 `deployer`。邀請時就改選自訂角色並取消 `deployer`。
 8. 請成員執行 `aigo auth whoami`，確認 `roles` 已更新。未更新時請成員重新登入。
+
+這個角色涵蓋日常的修改和部署。成員若要用 `aigo connect` 或查看機密值，角色需另加 `open_terminal` 或 `read_secret`，使用時也要升階。主控台表單沒有提供開關公開連接埠和刪除專案這兩個動作，這兩件事仍由 `deployer`、`iam_admin` 或 `cluster_admin` 處理。
 
 ## 服務帳號與 CI
 
-- 自訂角色指派給服務帳號時，只有 `view`、`read_logs`、`propose_change`、`deploy` 對服務帳號有效。其餘動作只授予真人。
+- 專案層動作中，服務帳號只能使用 `view`、`read_logs`、`propose_change`、`deploy`，其餘只授予真人。
 - CI 用的角色限定專案、不勾 AAL3，服務帳號只指派這一個角色。
 - 服務帳號權杖無法通過受存取控管（`--access-gated`）的路由，這類路由只接受真人登入。需要讓程式呼叫的端點，不要放在受控管路由後面。
 

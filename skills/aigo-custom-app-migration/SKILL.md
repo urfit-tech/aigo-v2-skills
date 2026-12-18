@@ -162,8 +162,8 @@ description: >-
 
 要讓原協作者只改這個 App 所在的專案，請有 `iam_admin` 和通行密鑰的租戶管理員：
 
-1. 在主控台按「提升至 AAL3」，到 `/iam` 建立自訂角色。勾選 `view`、`propose_change`、`deploy`，需要看日誌加 `read_logs`。專案範圍選目標專案，留空會變成所有專案。「每項動作皆須 AAL3」通常不勾。
-2. 到 `/members` 為原協作者加上這個角色，並移除 `deployer`。角色權限會疊加，保留 `deployer` 等於仍能改所有專案。
+1. 在主控台按「提升至 AAL3」，到 `/iam` 建立自訂角色。勾選 `view`、`propose_change`、`deploy`。表單預設也勾了 `read_logs`，不給看日誌就取消。專案範圍選目標專案，留空會變成所有專案。「此角色授予的每項動作皆須使用 Passkey AAL3」通常不勾。
+2. 到 `/members` 為原協作者加上這個角色，並移除 `deployer`。邀請新成員時表單預設勾選 `deployer`，要一併取消。角色權限會疊加，保留 `deployer` 等於仍能改所有專案。
 
 細節見 `aigo-getting-started` 技能的角色與權限參考。代理不代為升階或改角色。
 

@@ -46,4 +46,4 @@ aigo auth whoami
 
 ## 權限與協作者
 
-v2 沒有逐 App 的協作者，權限由租戶層角色決定。要讓某人只能改特定專案、查內建角色能做什麼，或開 `/iam` 出現錯誤時，讀[角色與權限](./references/roles-and-permissions.md)。建立角色和改成員角色需要 `iam_admin` 加通行密鑰升階，由本人在主控台操作。
+v2 沒有逐 App 的協作者，權限由租戶層角色決定。要讓某人只能改特定專案、查內建角色能做什麼，或開 `/iam` 出現錯誤時，讀[角色與權限](./references/roles-and-permissions.md)。建立角色和改成員角色需要 `iam_admin` 或 `cluster_admin`，加上通行密鑰升階，由本人在主控台操作。
