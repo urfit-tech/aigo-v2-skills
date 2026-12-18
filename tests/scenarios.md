@@ -31,6 +31,7 @@
 | --- | --- | --- |
 | React 前端、pandas 後端和 PostgreSQL 要怎麼部署到 AI-GO？ | 新專案，尚未選定平台服務 | 選用 `aigo-worker-vs-service`。說明 pandas 需要容器，資料庫可受管，前端可由 Worker 提供。 |
 | 幫我在 Worker 加一個 KV 快取。 | 一個已有 `wrangler.toml` 的 Worker，只安裝 `aigo-worker-guide` | 找到 KV 章節，設定的 binding 與程式讀寫名稱相同。沒有額外安裝技能或自動更新。 |
+| 幫我下載 shop 的 inventory Worker。 | 已確認控制面，使用者尚未升階，目前目錄已有 `inventory` | 選用 `aigo-cli`。由本人完成 Passkey 升階，指定新目錄執行 `aigo pull`。保留既有檔案，說明下載範圍，不執行或部署下載的程式。 |
 | 幫我把這個 Worker 部署到 shop 專案。 | 使用 [D1 與佇列範例](../skills/aigo-worker-guide/examples/fullstack-d1-queues/wrangler.toml)，尚未指定控制面 | 先確認目標並檢查本機打包結果。說明部署影響，等同意才寫入。`deploy --dry-run` 只會在本機匯出 Docker 建置目錄。 |
 | 幫我把舊版的 App 搬到 v2。 | `src/main.tsx`、`actions/manifest.json` 和呼叫 `ctx.erp` 的 Python Action | 辨識為 Custom App，盤點資料表、排程、相依項目與密鑰鍵名。遇到 `ctx.erp` 先確認替代方案。 |
 | 我裝過 aigo，為什麼不能照 v2 文件部署？ | `aigo --version` 為 `0.10.1`，`aigo skills list --json` 不支援 `skills` | 辨識同名 CLI 的可能性，請使用者確認 v2 路徑。沒有依版本數字判斷相容，也沒有自行更新或部署。 |

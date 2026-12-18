@@ -2,7 +2,7 @@
 name: aigo-cli
 description: >-
   查詢 AI-GO v2 的 aigo CLI 指令與旗標，或用 CLI 登入、在本機測試 Worker、
-  查詢專案、管理 D1、部署或移除工作負載及查閱日誌。適用於需要具體命令、確認寫入影響或排解 CLI 錯誤時。
+  查詢專案、下載已部署的 Worker、管理 D1、部署或移除工作負載及查閱日誌。適用於需要具體命令、確認寫入影響或排解 CLI 錯誤時。
 ---
 
 # 操作 `aigo-rs` CLI (`aigo`) 指南
@@ -27,7 +27,7 @@ description: >-
    - 密碼、驗證碼與重設連結由本人處理。不要代收或把明文密碼放在命令列，也不要輸出 `.dev.vars`、Secret 明文或 token。
    - `aigo deploy --secret <NAME>` **只接受平台已存在的 Project Secret 鍵名**（`secret_refs`），不接受 `KEY=VALUE`。
 5. **AAL3 高權限驗證**：
-   - `aigo connect`、`aigo ports open`、`aigo ports close`、`aigo billing set-cap` 及揭露機密要求 **AAL3 Passkey 驗證**。先執行 `aigo auth step-up`（或在支援的命令加 `--step-up`），交由使用者本人在瀏覽器完成硬體金鑰／Passkey 驗證。
+   - `aigo pull`、`aigo connect`、`aigo ports open`、`aigo ports close`、`aigo billing set-cap` 及揭露機密要求 **AAL3 Passkey 驗證**。先執行 `aigo auth step-up`（或在支援的命令加 `--step-up`），交由使用者本人在瀏覽器完成硬體金鑰／Passkey 驗證。
 
 ---
 
@@ -58,7 +58,21 @@ aigo auth whoami
 
 ---
 
-## 3. Worker 本地開發、型別、D1 與資料遷移
+## 3. Worker 下載、本地開發、型別、D1 與資料遷移
+
+### 下載線上的 Worker
+
+使用具備專案 `View`、`Deploy`、`ReadSecret` 權限的個人帳號完成 Passkey 升階驗證。等部署完成後再下載。
+
+```sh
+aigo pull --project shop --worker inventory --outdir ./inventory-copy
+```
+
+預設輸出到目前目錄下與 Worker 同名的新資料夾，目的地已存在時停止。下載包含已部署的檔案與目前的 `wrangler.toml`。設定可獨立更新。若部署包只有建置成品，需另向原專案取得未上傳的原始碼。
+
+下載不會執行程式。平台只提供 Secret 鍵名，執行或分享前仍應檢查檔案是否含有直接寫入的敏感值。重新部署前請核對網域、存取限制和 `--secret` 綁定。
+
+### 本機開發
 
 在包含 `wrangler.toml` / `wrangler.jsonc` 的目錄執行（離線命令預設使用 `.aigo/` 狀態目錄，與 `aigo dev` 共用本地狀態）：
 

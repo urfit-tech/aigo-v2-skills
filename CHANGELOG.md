@@ -1,5 +1,9 @@
 # 變更紀錄
 
+## 0.5.3
+
+- CLI 與離線指南新增 `aigo pull` 用法，說明如何以個人帳號通過 Passkey 驗證，下載 Worker 部署包中的檔案與目前設定。
+
 ## 0.5.2
 
 - Windows x64 可在禁止執行腳本的 PowerShell 中直接下載並核對 CLI，保留舊版和原有 PATH。

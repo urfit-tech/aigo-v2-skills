@@ -1,6 +1,6 @@
 ---
 name: aigo
-description: Use the aigo client to sign in to an AI-GO tenant, list projects, deploy or remove workloads, inspect logs, and open verified tunnels.
+description: Use the aigo client to sign in to an AI-GO tenant, list projects, download deployed Worker files, deploy or remove workloads, inspect logs, and open verified tunnels.
 ---
 
 # AI-GO tenant workflows
@@ -32,7 +32,7 @@ Get explicit approval before each mutation.
 
    Repeat `aigo auth whoami` and stop if `tenant_id`, `principal_id` or `roles` differ from expectations. An existing `AIGO_TOKEN` takes precedence over saved credentials.
 
-3. High-privilege actions (`aigo connect`, `aigo ports open`, `aigo ports close`, `aigo billing set-cap`, secret reveals) require AAL3 passkey verification. Start step-up and let the person complete passkey approval on their own device:
+3. High-privilege actions (`aigo pull`, `aigo connect`, `aigo ports open`, `aigo ports close`, `aigo billing set-cap`, secret reveals) require AAL3 passkey verification. Start step-up and let the person complete passkey approval on their own device:
 
    ```sh
    aigo auth step-up
@@ -59,6 +59,16 @@ To open an AAL3-verified tunnel to an internal database or service:
 ```sh
 aigo connect --project shop --target postgres --port 5432 --step-up
 ```
+
+## Download deployed Worker files
+
+Use a personal session with View, Deploy and ReadSecret on the project. Complete passkey step-up first. Wait for any rollout to finish, then choose a new directory. The default is the Worker name in the current directory.
+
+```sh
+aigo pull --project shop --worker inventory --outdir ./inventory-copy
+```
+
+Pull writes the deployed files and the current `wrangler.toml` without executing code or overwriting an existing path. The manifest can change independently of the bundle. Pull cannot recover original source files omitted from the deployment. Project secrets stay on the platform, but files may contain hardcoded values. Review the files before running or sharing them. Check routes, access controls and `--secret` names before proposing a redeploy.
 
 ## Control plane deployments (plan -> apply)
 
