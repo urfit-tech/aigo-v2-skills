@@ -4,7 +4,7 @@ description: >-
   將舊版 AI-GO 的 Custom App（Builder App：React SPA + Python Actions execute(ctx) +
   Data Center 資料表參照 + Custom Objects + Crons + Storage + Egress + Custom App Auth）
   遷移至 aigo-rs Worker。當使用者要求搬遷、改寫或相容執行舊版 AI-GO Custom App / Builder App
-  到 aigo-rs Worker 時啟用此技能。
+  到 aigo-rs Worker，或詢問舊版 App 協作者在 v2 如何對應時啟用此技能。
 ---
 
 # 從 AI-GO Custom App 遷移至 `aigo-rs` Worker
@@ -155,6 +155,17 @@ description: >-
 - Worker thread 內呼叫 `loadPyodide` **必須**自訂 `stdout` 與 `stderr` callback，否則預設寫入 fd 會拋出 `"fd" argument must be of type number`。
 - **禁止**在 `wrangler.toml` 宣告 `[wasm_modules]` 載入 Pyodide（會觸發 Worker Wasm 預編譯錯誤）；將精簡版 Pyodide 與實際 `import` 到的 `.whl` 作為一般檔案或靜態資產隨 Bundle 讀取。
 - 用靜態 import 掃描**只打包該 App 實際用到的 wheels**，減少上傳量、儲存用量與啟動時的解包時間。`aigo deploy` 仍會拒絕符號連結（symlink）。
+
+### 3.8 協作者改用自訂角色
+
+舊版每個 App 可另加協作者，v2 沒有逐 App 的協作者。權限由租戶層角色決定，內建 `deployer` 可部署租戶內所有專案。
+
+要讓原協作者只改這個 App 所在的專案，請有 `iam_admin` 和通行密鑰的租戶管理員：
+
+1. 在主控台按「提升至 AAL3」，到 `/iam` 建立自訂角色。勾選 `view`、`propose_change`、`deploy`。表單預設也勾了 `read_logs`，不給看日誌就取消。專案範圍選目標專案，留空會變成所有專案。「此角色授予的每項動作皆須使用 Passkey AAL3」通常不勾。
+2. 到 `/members` 為原協作者加上這個角色，並移除 `deployer`。邀請新成員時表單預設勾選 `deployer`，要一併取消。角色權限會疊加，保留 `deployer` 等於仍能改所有專案。
+
+細節見 `aigo-getting-started` 技能的角色與權限參考。代理不代為升階或改角色。
 
 ---
 
