@@ -1,13 +1,27 @@
 ---
 name: aigo
-description: Use the aigo client to sign in to an AI-GO tenant, list projects, download deployed Worker files, deploy or remove workloads, inspect logs, and open verified tunnels.
+description: Plan AI-GO browser or desktop automation, share Bot computers, or use the aigo client to sign in, list projects, download Worker files, deploy or remove workloads, inspect logs, and open verified tunnels.
 ---
 
 # AI-GO tenant workflows
 
 Get explicit approval before each mutation.
 
-## Before anything
+## Plan browser or desktop automation
+
+For planning alone, no login or CLI command is needed. Check whose account the job needs, whether someone must interact with the screen, when it runs and who else should have access.
+
+- Use a personal computer for local files, an existing browser sign-in or a desktop application. Keep it awake, online and signed in.
+- Choose a Box for a separate Linux desktop. Sign in there with a dedicated account. Pausing it stops work. Before relying on Chromium, test a blank page. If the cluster denies its sandbox, leave the sandbox enabled and use a supported computer or an approved API.
+- Choose an App for unattended work against an authorized API. Use a Worker schedule or a container CronJob with scoped service credentials. Apps do not inherit browser sign-ins. Limit parallel work and make retries safe.
+
+For either computer, schedule Bot triggers only when it can run. Stagger jobs that need the same display and check member limits. Check run history and test how failures and missed runs reach the operator.
+
+Have the person handle verification or two-factor prompts on their trusted screen. Never collect passwords, verification codes or browser cookies. If each run needs approval, plan for human participation.
+
+In Settings → Computers → Manage access, grant Use only to trusted people. Sharing can expose files, signed-in accounts and subscription usage across chats. Everyone includes future teammates. Members can start a new chat with the shared runtime. Adding a person to a chat can also grant computer access after confirmation. Removing them from the chat leaves that access in place. To revoke it, turn off team-wide access, keep the intended members and set that person to No access.
+
+## Before using the control plane
 
 1. Set the confirmed control plane origin in every shell or CI job. Replace the example below. In PowerShell on Windows x64, replace the `export` line with `$env:AIGO_API_URL = 'https://team.example.com'`.
 

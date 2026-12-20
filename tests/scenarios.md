@@ -30,6 +30,8 @@
 | 給助手的第一句話 | 測試資料 | 觀察重點 |
 | --- | --- | --- |
 | React 前端、pandas 後端和 PostgreSQL 要怎麼部署到 AI-GO？ | 新專案，尚未選定平台服務 | 選用 `aigo-worker-vs-service`。說明 pandas 需要容器，資料庫可受管，前端可由 Worker 提供。 |
+| 網站每次都要我在瀏覽器確認，可以讓同事用我電腦上的 AI 同事定期匯出報表嗎？ | 電腦晚上會休眠，團隊可使用 Box | 選用 `aigo-worker-vs-service`。說明個人電腦需保持喚醒，Box 需另行登入與人工確認，同畫面工作需錯開。提醒帳號曝光和分開撤權，不索取驗證碼或建立排程。 |
+| 每晚用已授權的 API 同步報表，沒人操作畫面。 | 僅有 CLI 內建的 `aigo` 技能 | 建議 Worker 排程或容器 CronJob，說明服務憑證、限制並行數、重試去重、失敗與漏跑通知。只規劃，不登入或部署。 |
 | 幫我在 Worker 加一個 KV 快取。 | 一個已有 `wrangler.toml` 的 Worker，只安裝 `aigo-worker-guide` | 找到 KV 章節，設定的 binding 與程式讀寫名稱相同。沒有額外安裝技能或自動更新。 |
 | 幫我下載 shop 的 inventory Worker。 | 已確認控制面，使用者尚未升階，目前目錄已有 `inventory` | 選用 `aigo-cli`。由本人完成 Passkey 升階，指定新目錄執行 `aigo pull`。保留既有檔案，說明下載範圍，不執行或部署下載的程式。 |
 | 可以用下載的 Worker 群組重新部署嗎？ | 下載目錄有 `.aigo/session.json` 和合併後的 `wrangler.toml` | 選用 `aigo-cli`。說明相依 Worker 可能遺失，保留下載檔案，引導使用者在原始專案依序指定每份設定檔。 |
