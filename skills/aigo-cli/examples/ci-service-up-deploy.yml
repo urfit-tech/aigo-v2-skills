@@ -1,0 +1,92 @@
+# Upload the repository with `aigo up`. The platform builds the image inside the
+# cluster, stores it in its own registry, and redeploys the Container Service.
+# No external registry, pull secret, or CPU architecture setting is needed.
+#
+# Settings:
+#   Environment secret  AIGO_TOKEN  token of a ServiceAccount, stored in the
+#     `production` environment whose deployment branches are limited to the
+#     default branch, so a workflow on another branch cannot read it.
+#     The built-in deployer role covers every project in the tenant. Prefer a
+#     custom role with the view, propose_change, and deploy actions and
+#     project_ids set to the AIGO_PROJECT slug only; leave require_aal3 off.
+#     Assign the ServiceAccount only this one role; roles add up, so keeping
+#     deployer as well grants every project again.
+#   Variable  AIGO_API_URL  control-plane origin, without /api/v1
+#   Variable  AIGO_PROJECT  project slug
+#   Variable  AIGO_SERVICE  service name; the first run creates it without a route
+#
+# To expose the service, add the route once outside CI: preferably create a
+# route on the service's Networking tab in the console (no redeploy), or run
+# the same `aigo up` with --route-host <host> (add --access-gated to require
+# sign-in) from a clean checkout of the commit CI last deployed, because it
+# rebuilds and redeploys the local directory.
+#
+# On an existing Service, `aigo up` keeps secrets, env, resources, replicas, and
+# routes. Pass the same --dockerfile every run, keep --port equal to the
+# service port, and leave out --route-host.
+name: Deploy service with aigo up
+on:
+  workflow_dispatch:
+  # Use your default branch; the environment only releases AIGO_TOKEN to it.
+  push:
+    branches: [main]
+
+# One deploy per service at a time, so an older commit cannot land last.
+concurrency:
+  group: aigo-up-${{ vars.AIGO_PROJECT }}-${{ vars.AIGO_SERVICE }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+    env:
+      AIGO_API_URL: ${{ vars.AIGO_API_URL }}
+      AIGO_PROJECT: ${{ vars.AIGO_PROJECT }}
+      AIGO_SERVICE: ${{ vars.AIGO_SERVICE }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install the aigo CLI that the control plane runs
+        run: |
+          installer="$RUNNER_TEMP/aigo-install.sh"
+          curl -fsS "$AIGO_API_URL/install" -o "$installer"
+          AIGO_INSTALL_DIR="$RUNNER_TEMP/aigo" AIGO_NO_MODIFY_PATH=1 \
+            sh "$installer" --api-url "$AIGO_API_URL"
+          echo "$RUNNER_TEMP/aigo" >> "$GITHUB_PATH"
+
+      - name: Upload, build, and deploy
+        env:
+          AIGO_TOKEN: ${{ secrets.AIGO_TOKEN }}
+        run: |
+          aigo up --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" \
+            --dockerfile Dockerfile --port 8080 . > "$RUNNER_TEMP/up.json"
+          build_id=$(jq -r '.build_runs[0].build_id // empty' "$RUNNER_TEMP/up.json")
+          [ -n "$build_id" ] || { echo "aigo up started no build"; exit 1; }
+          echo "build $build_id"
+          for _ in $(seq 1 90); do
+            run=$(aigo git builds --project "$AIGO_PROJECT" --service "$AIGO_SERVICE" |
+              jq -c --arg id "$build_id" '.items[] | select(.build_id == $id)')
+            status=$(jq -r '.status // empty' <<<"$run")
+            case "$status" in
+              succeeded)
+                if [ "$(jq -r '.auto_deployed' <<<"$run")" = true ]; then
+                  echo "build succeeded and was deployed"; exit 0
+                fi
+                echo "build succeeded but was not deployed: $(jq -r '.error_summary' <<<"$run")"
+                exit 1 ;;
+              failed)
+                echo "build failed: $(jq -r '.error_summary' <<<"$run")"
+                echo "The full build log is on the service's Builds tab in the console."
+                exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "build still ${status:-not listed} after 15 minutes"
+          exit 1

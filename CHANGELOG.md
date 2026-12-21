@@ -2,8 +2,7 @@
 
 ## 0.5.3
 
-- CLI 與離線指南新增 `aigo pull` 用法，說明如何以個人帳號通過 Passkey 驗證，下載 Worker 部署包中的檔案與目前設定。
-- 說明多 Worker 部署包為何需要回到原始專案重新部署，以免遺漏相依的 Worker。
+- 新增 Container Service 的 GitHub Actions 範例：用 `aigo up` 上傳原始碼，由平台建置與部署，等建置成功並完成部署才算通過。
 
 ## 0.5.2
 
