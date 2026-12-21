@@ -12,7 +12,7 @@ description: 使用 AI-GO v2 主控台管理帳號、調整專案與工作負載
 | 要處理的問題 | 先讀這份指南 |
 | --- | --- |
 | Passkey 升階、IAP 登入、忘記密碼、搬遷成員首次設定 | [帳號與權限](./references/accounts.md) |
-| 建立 Service 或排程、從資料夾或 Git 建置、升級範本、匯入 Compose、改名或刪除 | [專案與工作負載](./references/workloads.md) |
+| 建立 Service 或排程、從資料夾或 Git 建置、升級範本、匯入 Compose、設定對外連線限制、改名或刪除 | [專案與工作負載](./references/workloads.md) |
 | 從主控台預覽或更新 Worker 的 Secret 參照、檢查部署包與寄信設定 | [Worker 部署](./references/workers.md) |
 | 區分 Blueprint 預覽與套用、部署後未上線、節點偏好、探針、監控或終端機 | [部署狀態與診斷](./references/diagnostics.md) |
 | 連接資料服務、備份部分套用、還原、查詢逾時 | [資料服務與備份](./references/data-services.md) |

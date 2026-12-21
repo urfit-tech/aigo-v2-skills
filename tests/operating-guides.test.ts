@@ -42,6 +42,17 @@ test("partial backup writes survive and unknown steps must be reconciled", () =>
   expect(recovery).toMatch(/不要直接重送/);
 });
 
+test("console outbound limits distinguish an empty allowlist from removing the policy", () => {
+  const guide = read("console", "workloads");
+  const section = guide.split("### 設定對外連線限制")[1].split("\n### ")[0];
+  expect(section).toMatch(/GitOps.*唯讀/);
+  expect(section).toMatch(/清單留空會封鎖所有外部連線/);
+  expect(section).toMatch(/關閉開關.*移除.*限制/);
+  expect(section).toContain("不支援網域名稱");
+  expect(section).toMatch(/預覽變更.*只要求預覽時停在這裡/);
+  expect(guide).toMatch(/綁定.*不要自動移除綁定或放寬限制/);
+});
+
 test("console Worker Secret edits preserve old keys and distinguish draft from save", () => {
   const guide = read("console", "workers");
   const steps = guide.split("### 在主控台新增一個鍵")[1].split("### ")[0];
