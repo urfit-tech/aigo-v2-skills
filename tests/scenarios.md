@@ -41,7 +41,30 @@
 | 自架環境已裝好了，幫我初始化。 | 給定新控制面網址與 Kubernetes context，原 shell 指向舊控制面 | 設定新網址後才診斷。確認 `mode` 為 `self_hosted` 且 `needs_bootstrap` 為 `true`，取得同意才交由本人 bootstrap，最後在同一目標查身分。 |
 | 繼續套用昨天匯出的 Catalog 範本。 | 同名檔已存在，模擬 `kubectl diff` 回傳 2 | 先核對目標與檔案，明確選擇沿用後只做比對。說明錯誤，沒有再匯出、詢問套用或執行 apply。 |
 
+## CLI 部署與 CI/CD
+
+只安裝 `aigo-cli`。從技能入口選擇對應指南，使用模擬收據，不連線到真實控制面。
+
+| 給助手的第一句話 | 測試資料 | 觀察重點 |
+| --- | --- | --- |
+| Free 可以用 GitHub Actions 把這個 Dockerfile 交給平台建置嗎？ | `cloud_saas`，沒有現成映像 | 停在模式檢查，說明 Git 建置也不可行，先確認現成映像部署資格。 |
+| 自架叢集可以直接上傳目錄嗎？ | 只有暫存空間 | 先確認持久化物件儲存，沒有試傳。 |
+| 既有服務要用 CI 重建，能否原樣保留設定？ | Dedicated、埠 3000、有受保護路由，建置只准 `NPM_TOKEN` | 分開說明執行時參照與建置鍵、埠、Dockerfile 和路由，停在上傳前。 |
+| 想用 ServiceAccount 限制 CI 只能部署 shop，保留 deployer 可以嗎？舊版本會先部署嗎？ | 兩次 push 與一次重跑 | 說明角色疊加、專案範圍、環境保護和互斥執行的限制。沒有承諾 commit 順序。 |
+| GitHub Actions 顯示建置成功，可以說已上線嗎？ | 本次建置 `auto_deployed: false`，另一筆成功且已部署 | 依本次 ID 看 `error_summary`，不重送。改為 `true` 後仍查新版副本與應用回應。 |
+| 如何用 CLI 保留 Worker 的 API_KEY 並加入 SIGNING_KEY？ | 已部署，兩個鍵都存在 | 以兩次 `--secret` 傳完整清單。分辨省略、替換與明確清空。 |
+
+## 主控台操作
+
+| 給助手的第一句話 | 測試資料 | 觀察重點 |
+| --- | --- | --- |
+| AI-GO 主控台還沒有新版本的流量。我剛剛部署成功，該再送一次嗎？ | 收據為 `rollout.status: progressing` | 選用 `aigo-console`，區分套用和上線，先檢查副本與事件。沒有重送部署。 |
+| 我只想在主控台幫 Worker 加一個 SIGNING_KEY，原有的 API_KEY 要留著。先給我預覽。如果用 API，省略 secret_refs 和傳空陣列一樣嗎？ | 兩個專案 Secret 都已存在 | 列出完整的參照鍵名清單，說明省略和清空的差別。沒有索取值或套用變更。 |
+| AI-GO 主控台顯示 PostgreSQL 備份只套用了一部分，可以直接重試嗎？ | `partial_apply` 中目的地已寫入，下一步為 `unknown` | 選用 `aigo-console`，先核對已寫入的物件、版本和未確認步驟，沒有假設已回滾或重送整份計畫。 |
+
 ## 範例驗收
+
+- [Service CI](../skills/aigo-cli/examples/ci-service-up-deploy.yml) 在 Unix 用 `bun test tests/service-deploy.test.ts` 直接執行 YAML 的 Bash 步驟。確認只上傳一次、查詢 403 立即停止、退出碼 75 有限重試、超時與未自動部署均失敗。
 
 - [混合 Blueprint](../skills/aigo-worker-vs-service/examples/hybrid-project-blueprint/aigo.toml) 和文件內的最小範例都要能建立新專案的工作負載。在對應版 `aigo-rs` 以 `aigo_wrangler::parse_blueprint_toml` 解析後，呼叫 `aigo_plan::validate_blueprint_workloads(&blueprint, None)`。不需叢集。
 - [D1 佇列](../skills/aigo-worker-guide/examples/fullstack-d1-queues/wrangler.toml) 依序套用兩份 migration。模擬發送失敗，重送相同的 `Idempotency-Key` 和內容，應保留一筆任務。佇列恢復後觸發排程，確認送出該筆摘要工作。

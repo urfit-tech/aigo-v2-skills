@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 
 export type Example = { command: string; checkFlags: boolean };
 
+type Workflow = {
+  jobs?: Record<string, { steps?: { run?: string; shell?: string }[] }>;
+};
+
 function expandArgumentArrays(shell: string) {
   const arrays = new Map<string, string>();
   for (const [, name, operator, items] of shell.matchAll(/^[ \t]*(\w+)(\+?=)\(([^)]*)\)/gm)) {
@@ -29,7 +33,10 @@ export function cliExamples(file: string) {
   function shell(code: string) {
     const text = expandArgumentArrays(code.replace(/\\\r?\n/g, " "));
     for (const line of text.split("\n")) {
-      const command = line.split(/\s+#/)[0].trim();
+      const command = line
+        .trim()
+        .replace(/^if\s+(?=aigo )/, "")
+        .split(/\s+(?:#|\||\d?>)|;\s*then\b/)[0];
       if (command.startsWith("aigo ")) examples.push({ command, checkFlags: true });
     }
     return code;
@@ -47,6 +54,15 @@ export function cliExamples(file: string) {
     shell(source);
   } else if (file.endsWith(".ps1")) {
     powerShell(source);
+  } else if (/\.ya?ml$/.test(file)) {
+    const workflow = Bun.YAML.parse(source) as Workflow | null;
+    for (const job of Object.values(workflow?.jobs ?? {})) {
+      for (const step of job.steps ?? []) {
+        if (typeof step.run !== "string") continue;
+        if (step.shell === "pwsh" || step.shell === "powershell") powerShell(step.run);
+        else if (!step.shell || step.shell === "bash" || step.shell === "sh") shell(step.run);
+      }
+    }
   } else {
     Bun.markdown.render(source, {
       code: (code, meta) => {

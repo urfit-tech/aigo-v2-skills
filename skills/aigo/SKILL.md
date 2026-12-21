@@ -71,8 +71,10 @@ aigo billing status
 To open an AAL3-verified tunnel to an internal database or service:
 
 ```sh
-aigo connect --project shop --target postgres --port 5432 --step-up
+aigo connect --project shop --target postgres --port 5432 --listen 127.0.0.1:15432 --step-up
 ```
+
+Without `--listen`, the command only prints connection details.
 
 ## Download deployed Worker files
 
@@ -92,20 +94,31 @@ Control plane writes follow `Read Live -> Pure Plan -> Dry-Run -> Guarded Apply`
 
 Use `aigo dev -c wrangler.toml` for local development. To inspect a project's current state, run `aigo deploy --project shop --export-blueprint`. The deployment commands below apply changes immediately. Choose only the approved command.
 
-- Pack a local directory and deploy it as a Container Service:
+### Build a Container Service from source
 
-  ```sh
-  aigo up . --project shop --service web --port 8080
-  ```
+Free (`cloud_saas`) disables Service builds, including Git builds. Dedicated (`managed_dedicated`) supports builds. For `self_hosted`, confirm persistent object storage before uploading a directory. If builds are unavailable, check whether the tenant and project permit a prebuilt image.
 
-- Deploy a container image, Compose stack, Blueprint, or local Worker:
+Each `aigo up` uploads the directory and replaces the build configuration. It preserves runtime environment variables and Secret references. It omits `build_secret_keys`, which allows all project build keys. If the build must use only some keys or none, stop before upload and use a deployment path that enforces that selection.
 
-  ```sh
-  aigo deploy --project shop --service api --image ghcr.io/org/api:1.2.0 --port 8080 --replicas 2 --route-host api.example.com
-  aigo deploy --project shop --compose docker-compose.yaml
-  aigo deploy --project shop --blueprint aigo.toml
-  aigo deploy --project shop -c wrangler.toml
-  ```
+Match the existing port and repeat any `--context-dir` and `--dockerfile` on every run. Omitting `--dockerfile` selects Railpack even if a Dockerfile exists. Omit `--route-host` to preserve routes. A new Service starts without a public route.
+
+```sh
+aigo up . --project shop --service web --port 8080 --dockerfile Dockerfile
+aigo git builds --project shop --service web
+```
+
+Match the service's `build_id` in `build_runs` to the same ID in `items`. Require `status: succeeded` and `auto_deployed: true` to confirm the deployment write. Otherwise check `error_summary` and the Builds tab. Do not resubmit an uncertain write. Verify ready replicas and the expected route separately.
+
+### Deploy a container image, Compose stack, Blueprint, or local Worker
+
+For a Worker, omit `--secret` to preserve the existing references, repeat it for the complete replacement set, or use `--clear-secret-refs` to remove them all. Pass key names only.
+
+```sh
+aigo deploy --project shop --service api --image ghcr.io/org/api:1.2.0 --port 8080 --replicas 2
+aigo deploy --project shop --compose docker-compose.yaml
+aigo deploy --project shop --blueprint aigo.toml
+aigo deploy --project shop -c wrangler.toml
+```
 
 After deployment, check `aigo logs` for the approved project and service. To read this guide offline, run `aigo skills show aigo`.
 

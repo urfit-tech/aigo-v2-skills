@@ -3,6 +3,7 @@
 ## 修改與驗證
 
 - 每個 `skills/<name>/` 都能單獨安裝。把用途與觸發條件寫進 `SKILL.md` 的 `description`，在需要細節的步驟連到同目錄下的 `references/` 或 `examples/`。
+- `aigo-cli` 入口只保留任務索引和共用檢查。部署指南依序說明適用條件、選擇依據、設定與影響、執行步驟、成功判定和失敗處理。指令細節放在速查表，可執行範例放在 `examples/`。
 - 新增或改名時，同步更新 [README](./README.md) 的選用表和 `.agents/skills/<name>` 到 `../../skills/<name>` 的相對符號連結。
 - 指令與旗標以 v2 CLI 的 `help` 為準。修改操作流程時，另跑[對應情境](./tests/scenarios.md)，記錄實際選用的技能、執行的指令和停下來確認的位置。
 
@@ -13,9 +14,9 @@ bun test
 bun scripts/check-cli.ts ../aigo-rs/target/debug/aigo
 ```
 
-`bun test` 檢查外掛版本、技能中繼資料、連結、Blueprint、Worker 和 D1 佇列行為。CI 在 Linux 和 Windows 執行，Bash 部署腳本只在 Unix 上用模擬的 `aigo` 和 `kubectl` 測試。Linux CI 另在 Node.js 22 [建置並執行 Pyodide 範例](./skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md)。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
+`bun test` 檢查外掛版本、技能中繼資料、連結、Blueprint、Worker 和 D1 佇列行為。CI 在 Linux 和 Windows 執行。Unix 另用 Bash 和 `jq` 執行部署範例，包含從 [Service 工作流程](./skills/aigo-cli/examples/ci-service-up-deploy.yml) 讀出的實際步驟。測試使用模擬工具，不需要雲端憑證。Linux CI 另在 Node.js 22 [建置並執行 Pyodide 範例](./skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md)。此 repo 使用 SHA-256 Git 物件，請使用[支援該格式的 checkout](https://github.com/actions/checkout/releases/tag/v6.0.3)。
 
-第二個指令省略路徑時使用 PATH 中的 `aigo`。檢查程式確認執行檔只列出 `aigo` 技能，比對內嵌文件，並透過 `aigo help` 核對指令名稱及 shell 範例的旗標。它不執行範例，也不驗證參數組合或遠端行為。
+第二個指令省略路徑時使用 PATH 中的 `aigo`。檢查程式確認執行檔只列出 `aigo` 技能，比對內嵌文件，並透過 `aigo help` 核對指令名稱及 shell 範例的旗標，包括工作流程中直接執行的 `run` 指令。它不執行範例，也不驗證參數組合或遠端行為。
 
 改動 Worker API 或範例時，指定本機 v2 CLI 並備妥 Node.js 22.16 以上。以下測試在暫存目錄執行 `aigo dev`，透過回送位址驗證 Workflow 載入與房間資料複製。未提供 `AIGO_V2_CLI` 時略過這兩項。
 

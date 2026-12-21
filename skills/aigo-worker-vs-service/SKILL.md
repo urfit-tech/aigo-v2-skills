@@ -29,6 +29,8 @@ description: >-
 
 兩者的真正分界在於 **建置與發布管道、語言與系統套件自由度、原生內建有狀態 Bindings，以及容器級網路／磁碟控制權**。
 
+選定 Container Service 後，先確認租戶允許的映像來源。Free（`cloud_saas`）不支援 Service 原始碼建置，包含 `aigo up` 和 Git 建置。先確認是否允許使用可拉取的現成映像。Dedicated（`managed_dedicated`）和自架（`self_hosted`）支援原始碼建置，自架上傳目錄需持久化物件儲存。若要限制建置可用的機密鍵名，請選擇能在規劃時指定鍵名的流程，勿直接使用 `aigo up`。
+
 ---
 
 ## 1. 核心能力與限制對照表

@@ -24,7 +24,7 @@ aigo login --passkey --email dev@example.com
 aigo login --email dev@example.com
 ```
 
-由本人在隱藏提示輸入密碼。若終端機無法隱藏輸入，請換終端機或用通行密鑰。按 `Ctrl+C` 即可取消。
+由本人在隱藏提示輸入密碼。密碼中的空白會保留。若終端機無法隱藏輸入，請換終端機或用通行密鑰。按 `Ctrl+C` 即可取消。使用 `--passkey` 時會略過 `AIGO_PASSWORD`，也不能同時指定 `--password`。
 
 登入預設會保存該網址的登入狀態。若出現 `Invalid email or password`，先停止嘗試，核對租戶、信箱和登入方式。舊版能登入不代表 v2 已有密碼。
 
@@ -47,3 +47,15 @@ aigo auth reset-password
 ```
 
 設定完成後重新登入。再用 `aigo auth whoami` 核對身分和租戶。未確認前不要部署。
+
+## 登入後仍顯示不同帳號，或找不到憑證
+
+後續平台指令依序使用 `--token`、`AIGO_TOKEN` 或同一 API 位址的已儲存憑證。空字串或純空白的權杖視為未設定。API 位址的通訊協定名稱和主機名稱不區分大小寫，連接埠和路徑則須相符。若舊檔案對同一位址存了不同權杖，請重新執行 `aigo login` 合併該位址的紀錄。若憑證檔損壞，請先修復檔案，CLI 會保留原檔。
+
+`aigo login` 和首次建立管理員的 `aigo bootstrap` 成功後，終端機會顯示登入身分、租戶和憑證儲存位置。依序檢查 `XDG_CONFIG_HOME`、`HOME`，Windows 最後再檢查 `LOCALAPPDATA`，只採用絕對路徑。對應檔案為 `$XDG_CONFIG_HOME/aigo/credentials.json`、`$HOME/.config/aigo/credentials.json` 或 `%LOCALAPPDATA%\aigo\credentials.json`。沒有可用路徑時不儲存憑證。加上 `--no-save` 可略過儲存，保留原有憑證。
+
+兩個指令都不會使用舊權杖發出登入請求，也不會印出登入權杖。將輸出導向檔案或管線時，JSON 會提供 `status`、`session.principal_id`、`session.tenant_id` 和 `credentials_saved`，儲存成功時另有 `credentials_path`。
+
+本機開發時，將 `AIGO_API_URL` 設為註冊 Passkey 時使用的主控台網址和連接埠，例如 `http://localhost:8080`。若使用本機租戶模擬環境，請保留租戶名稱，例如 `http://acme.localhost:8080`。後續指令沿用相同網址。
+
+macOS 和 Linux 的 `aigo agent` 常駐服務會沿用安裝時設定的絕對路徑 `XDG_CONFIG_HOME`。若已安裝舊版服務，更新 CLI 後請在同一環境重新執行 `aigo agent` 以更新服務設定。

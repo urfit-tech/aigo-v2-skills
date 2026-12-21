@@ -1,5 +1,14 @@
 # 變更紀錄
 
+## 0.6.0
+
+- 新增 `aigo-console` 主控台操作守則，按任務查閱帳號、部署、就緒診斷、資料備份、AI Gateway、專屬叢集與 Bot 電腦設定。
+- 將 `aigo-cli` 的 Worker、Container Service 和 CI/CD 部署流程分開，列出可用的部署模式、會被重設的建置設定，以及建置、部署與上線的判定方式。
+- GitHub Actions 範例會追蹤本次建置，查詢遭拒時立即停止，暫時性錯誤則有限次重試。
+- CLI 與離線指南新增 `aigo pull` 用法，說明如何以個人帳號通過 Passkey 驗證，下載 Worker 部署包中的檔案與目前設定。
+- 說明多 Worker 部署包為何需要回到原始專案重新部署，以免遺漏相依的 Worker。
+- 補充 CLI 登入憑證的儲存位置與選用順序，並修正離線指南中開啟本機資料庫通道的範例。
+
 ## 0.5.3
 
 - 新增 Container Service 的 GitHub Actions 範例：用 `aigo up` 上傳原始碼，由平台建置與部署，等建置成功並完成部署才算通過。

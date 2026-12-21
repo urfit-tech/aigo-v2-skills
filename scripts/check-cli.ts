@@ -59,7 +59,7 @@ function checkCli(binary: string) {
   }
 
   let count = 0;
-  for (const file of new Bun.Glob("skills/**/*.{md,sh,ps1}").scanSync(root)) {
+  for (const file of new Bun.Glob("skills/**/*.{md,sh,ps1,yml,yaml}").scanSync(root)) {
     for (const example of cliExamples(join(root, file))) {
       try {
         checkCommand(example, help);

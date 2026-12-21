@@ -167,6 +167,21 @@ test("Pyodide bundle rules include the runtime files, Python sources and action"
   }
 });
 
+test("CLI deployment guides separate prerequisites, decisions, effects and verification", () => {
+  const dir = join(skills, "aigo-cli/references");
+  for (const guide of ["service-deployment", "worker-deployment", "ci-cd"]) {
+    const text = readFileSync(join(dir, guide + ".md"), "utf8");
+    expect(text.match(/^## .+$/gm), guide).toEqual([
+      "## 適用條件",
+      expect.stringMatching(/^## 選擇/),
+      "## 設定與影響",
+      "## 執行步驟",
+      "## 成功判定",
+      "## 失敗處理",
+    ]);
+  }
+});
+
 test("CLI checks include optional deployment flags assembled in Bash", () => {
   const path = join(skills, "aigo-cli/examples/ci-worker-deploy.sh");
   const deploy = cliExamples(path).find(({ command }) => command.startsWith("aigo deploy "));
