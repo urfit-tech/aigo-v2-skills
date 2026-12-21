@@ -12,11 +12,11 @@ description: 使用 AI-GO v2 主控台管理帳號、調整專案與工作負載
 | 要處理的問題 | 先讀這份指南 |
 | --- | --- |
 | Passkey 升階、IAP 登入、忘記密碼、搬遷成員首次設定 | [帳號與權限](./references/accounts.md) |
-| 建立 Service 或排程、升級範本、匯入 Compose、改名、調整建置或移除資源 | [專案與工作負載](./references/workloads.md) |
-| 更新 Worker 的 Secret 參照、下載部署包、檢查大小與寄信設定 | [Worker 部署](./references/workers.md) |
-| 部署後未上線、探針與資源、節點偏好、通知或自架專案終端機 | [部署狀態與診斷](./references/diagnostics.md) |
-| 連接資料庫或物件儲存、調整備份、還原、排查連線逾時 | [資料服務與備份](./references/data-services.md) |
-| 設定模型別名、授權生成、查詢工作與推論逾時 | [專案 AI Gateway](./references/ai-gateway.md) |
+| 建立 Service 或排程、從資料夾或 Git 建置、升級範本、匯入 Compose、改名或刪除 | [專案與工作負載](./references/workloads.md) |
+| 從主控台預覽或更新 Worker 的 Secret 參照、檢查部署包與寄信設定 | [Worker 部署](./references/workers.md) |
+| 區分 Blueprint 預覽與套用、部署後未上線、節點偏好、探針、監控或終端機 | [部署狀態與診斷](./references/diagnostics.md) |
+| 連接資料服務、備份部分套用、還原、查詢逾時 | [資料服務與備份](./references/data-services.md) |
+| 確認方案與授權、設定模型別名和額度、查生成工作與推論逾時 | [專案 AI Gateway](./references/ai-gateway.md) |
 | Dedicated 版本更新、網域、TLS 憑證與公開路由認證 | [專屬叢集與路由](./references/dedicated.md) |
 | 註冊、重連或分享 Bot 電腦，建立或暫停 Box | [電腦與 Box](./references/computers.md) |
 

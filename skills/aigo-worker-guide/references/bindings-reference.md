@@ -352,7 +352,7 @@ name = "MAILER"
 
 ### 使用 Resend 寄信
 
-先在 Resend 驗證寄件網域。將專案的 `RESEND_API_KEY` 放在本機 Worker 的 `.dev.vars` 或 `.env`。如果設定了 `[secrets] required`，請把 `RESEND_API_KEY` 加到清單。部署時在目標專案建立同名 Secret，並執行 `aigo deploy --project <project> --secret RESEND_API_KEY`。
+先在 Resend 驗證寄件網域。將專案的 `RESEND_API_KEY` 放在本機 Worker 的 `.dev.vars` 或 `.env`。如果設定了 `[secrets] required`，請把 `RESEND_API_KEY` 加到清單。部署時在目標專案建立同名 Secret。先核對完整參照清單與授權。若只需這一個鍵，取得同意後執行 `aigo deploy --project <project> --secret RESEND_API_KEY`。若還需其他鍵，重複指定 `--secret` 列出所有參照，避免取代後遺漏。
 
 本機開發時，即使已明確允許 Worker 程式從終端機環境讀取 `env.RESEND_API_KEY`，內建寄信、轉寄與回覆仍只採用專案環境檔中的金鑰。
 
@@ -370,6 +370,8 @@ const { messageId } = await env.MAILER.send({
 轉寄時以收信地址作為寄件者，該網域也須在 Resend 驗證。原信的 `Reply-To` 會保留，未指定時使用原寄件者。每次轉寄都會移除原信的 `Resend-Idempotency-Key`，避免寄往不同地址的郵件共用同一個去重鍵。
 
 ### 使用 Workers AI
+
+下例假設 `[ai]` 的 `binding = "AI"`。`default` 是範例模型別名。先部署含綁定的 Worker，再到專案 AI Gateway 設定此別名，並授權該 Worker 使用，或改用已授權的別名。[本機對應、部署授權及佇列驗收](./workers-ai.md)列出必要設定和停止點。
 
 ```ts
 // Workers AI（支援 shape: "openai" | "workers_ai" | "legacy"）

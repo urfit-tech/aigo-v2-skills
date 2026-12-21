@@ -13,15 +13,35 @@ const names = readdirSync(skills, { withFileTypes: true })
   .map((entry) => entry.name)
   .sort();
 
+function headingIds(file: string) {
+  const ids = new Set<string>();
+  Bun.markdown.render(readFileSync(file, "utf8"), {
+    heading(text) {
+      ids.add(
+        text
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}_ -]/gu, "")
+          .replaceAll(" ", "-"),
+      );
+      return text;
+    },
+  });
+  return ids;
+}
+
 function localLinks(file: string) {
   const paths = new Set<string>();
   Bun.markdown.render(readFileSync(file, "utf8"), {
     link(text, { href }) {
-      const [path] = href.split("#");
-      if (path && !URL.canParse(path)) {
-        const target = resolve(dirname(file), decodeURIComponent(path));
-        expect(existsSync(target), `${file} → ${href}`).toBe(true);
-        paths.add(target);
+      const [path, anchor] = href.split("#");
+      if (!URL.canParse(href)) {
+        const target = path ? resolve(dirname(file), decodeURIComponent(path)) : file;
+        const label = `${file} → ${href}`;
+        expect(existsSync(target), label).toBe(true);
+        if (anchor && target.endsWith(".md")) {
+          expect(headingIds(target), label).toContain(decodeURIComponent(anchor));
+        }
+        if (path) paths.add(target);
       }
       return text;
     },
@@ -148,7 +168,11 @@ test("Pyodide bundle rules include the runtime files, Python sources and action"
   const manifest = Bun.TOML.parse(readFileSync(join(dir, "wrangler.toml"), "utf8")) as {
     rules: { type: string; globs: string[] }[];
   };
-  expect(manifest).toMatchObject({ find_additional_modules: true, base_dir: "." });
+  expect(manifest).toMatchObject({
+    find_additional_modules: true,
+    base_dir: ".",
+    assets: { binding: "ASSETS", run_worker_first: true },
+  });
   const files = {
     "src/python-thread.mjs": "ESModule",
     "src/python-bootstrap.py": "Text",
@@ -167,11 +191,32 @@ test("Pyodide bundle rules include the runtime files, Python sources and action"
   }
 });
 
-test("CLI deployment guides separate prerequisites, decisions, effects and verification", () => {
-  const dir = join(skills, "aigo-cli/references");
-  for (const guide of ["service-deployment", "worker-deployment", "ci-cd"]) {
-    const text = readFileSync(join(dir, guide + ".md"), "utf8");
-    expect(text.match(/^## .+$/gm), guide).toEqual([
+const operationalGuides = {
+  "aigo-cli": ["service-deployment", "worker-deployment", "ci-cd"],
+  "aigo-console": [
+    "accounts",
+    "ai-gateway",
+    "computers",
+    "data-services",
+    "dedicated",
+    "diagnostics",
+    "workers",
+    "workloads",
+  ],
+  "aigo-worker-vs-service": ["automation", "workload-selection", "hybrid-blueprint"],
+  "aigo-worker-guide": ["development", "workers-ai"],
+  "aigo-custom-app-migration": [
+    "assessment",
+    "frontend-and-access",
+    "data-and-jobs",
+    "verification",
+  ],
+};
+
+for (const [name, guides] of Object.entries(operationalGuides)) {
+  test.each(guides)(`${name}/%s separates decisions, effects and verification`, (guide) => {
+    const text = readFileSync(join(skills, name, "references", guide + ".md"), "utf8");
+    expect(text.match(/^## .+$/gm)).toEqual([
       "## 適用條件",
       expect.stringMatching(/^## 選擇/),
       "## 設定與影響",
@@ -179,8 +224,8 @@ test("CLI deployment guides separate prerequisites, decisions, effects and verif
       "## 成功判定",
       "## 失敗處理",
     ]);
-  }
-});
+  });
+}
 
 test("CLI checks include optional deployment flags assembled in Bash", () => {
   const path = join(skills, "aigo-cli/examples/ci-worker-deploy.sh");

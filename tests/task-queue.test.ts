@@ -130,6 +130,24 @@ test("scheduled retries are bounded and skip legacy tasks", async () => {
   expect(f.send).toHaveBeenCalledTimes(11);
 });
 
+test("the example requests the documented default model only when the queue runs", async () => {
+  const manifest = Bun.TOML.parse(readFileSync(join(example, "wrangler.toml"), "utf8"));
+  expect(manifest).toMatchObject({
+    ai: { binding: "AI" },
+    queues: { consumers: [{ max_retries: 3, dead_letter_queue: "task-summaries-dlq" }] },
+  });
+  const { post, run, deliver, list } = fixture();
+  const response = await post();
+  expect(response.status).toBe(201);
+  expect(run).not.toHaveBeenCalled();
+  expect((await list()).items[0].summary).toBeNull();
+  const { id } = await response.json<Task>();
+  run.mockResolvedValueOnce({ choices: [] });
+  await deliver(id);
+  expect(run).toHaveBeenCalledWith("default", expect.anything(), { shape: "openai" });
+  expect((await list()).items[0].summary).toBe("Task");
+});
+
 test("consumer retries AI failures, then acknowledges completed and missing tasks without more AI calls", async () => {
   const { post, run, list, deliver } = fixture();
   const { id } = await (await post()).json<Task>();

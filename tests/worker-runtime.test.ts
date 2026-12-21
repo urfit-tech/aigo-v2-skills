@@ -22,17 +22,21 @@ test("Workflow binding and runtime import match the documented class", () => {
 });
 
 test("Worker examples use the current namespace and runtime settings", () => {
-  const skill = readFileSync(join(guide, "SKILL.md"), "utf8");
+  const capabilities = readFileSync(join(guide, "references/capabilities.md"), "utf8");
+  const ai = readFileSync(join(guide, "references/workers-ai.md"), "utf8");
   const runtime = readFileSync(join(guide, "references/runtime-and-wrangler.md"), "utf8");
-  const migration = readFileSync(join(guide, "../aigo-custom-app-migration/SKILL.md"), "utf8");
+  const migration = readFileSync(
+    join(guide, "../aigo-custom-app-migration/references/data-and-jobs.md"),
+    "utf8",
+  );
   const room = readFileSync(join(guide, "examples/durable-object-realtime/src/index.ts"), "utf8");
-  for (const file of [skill, bindings, room]) expect(file).toContain(".aigo.fork(");
-  for (const file of [skill, migration]) {
+  for (const file of [capabilities, bindings, room]) expect(file).toContain(".aigo.fork(");
+  for (const file of [capabilities, ai, migration]) {
     expect(file).toContain("AIGO_AI_BASE_URL");
     expect(file).toContain("AIGO_AI_API_KEY");
   }
   for (const key of ["AIGO_CRONS", "AIGO_CACHE", "AIGO_BROWSER_CDP_URL", "AIGO_AI_MODELS"]) {
-    expect(skill).toContain(key);
+    expect(capabilities).toContain(key);
   }
   expect(bindings).toContain("AIGO_R2_SHOP_ASSETS_S3_ENDPOINT");
   expect(runtime).toContain("AIGO_SANDBOX_PROVIDER");
@@ -43,7 +47,7 @@ const runtimeTest = test.skipIf(!cli);
 
 async function dev(
   prepare: (dir: string) => void,
-  check: (request: (path: string, body?: object) => Promise<Response>) => Promise<void>,
+  check: (request: (path: string, init?: RequestInit) => Promise<Response>) => Promise<void>,
 ) {
   const dir = mkdtempSync(join(tmpdir(), "aigo-worker-"));
   try {
@@ -63,11 +67,10 @@ async function dev(
         if (event.type === "ready") {
           const url = new URL(event.url);
           expect(url.hostname).toBe("127.0.0.1");
-          return await check((path, body) =>
+          return await check((path, init) =>
             fetch(new URL(path, url), {
-              method: body ? "POST" : "GET",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body),
+              ...init,
+              redirect: "manual",
               signal: AbortSignal.timeout(5000),
             }),
           );
@@ -112,10 +115,51 @@ runtimeTest(
     await dev(
       (dir) => cpSync(join(guide, "examples/durable-object-realtime"), dir, { recursive: true }),
       async (request) => {
-        expect((await request("/rooms/general/events", { body: "hello" })).status).toBe(201);
-        expect((await request("/rooms/general/fork", { targetName: "copy" })).status).toBe(200);
+        const post = (path: string, body: object) =>
+          request(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+        expect((await post("/rooms/general/events", { body: "hello" })).status).toBe(201);
+        expect((await post("/rooms/general/fork", { targetName: "copy" })).status).toBe(200);
         const copy = await request("/rooms/copy/events");
         expect(await copy.json()).toMatchObject({ room: "copy", items: [{ body: "hello" }] });
+      },
+    );
+  },
+  20_000,
+);
+
+runtimeTest(
+  "the migration SPA preserves deep links and keeps missing assets and API routes separate",
+  async () => {
+    const bridge = join(guide, "../aigo-custom-app-migration/examples/compat-pyodide-bridge");
+    const index = readFileSync(join(bridge, "public/index.html"), "utf8");
+    await dev(
+      (dir) => {
+        for (const name of ["src", "public", "actions", "wrangler.toml"]) {
+          cpSync(join(bridge, name), join(dir, name), { recursive: true });
+        }
+        writeFileSync(join(dir, "public/app.js"), "void 0");
+      },
+      async (request) => {
+        for (const path of ["/", "/reports/1?filter=team"]) {
+          const page = await request(path, { headers: { Accept: "text/html" } });
+          expect(page.status, path).toBe(200);
+          expect(page.headers.get("location")).toBeNull();
+          const url = new URL(page.url);
+          expect(url.pathname + url.search).toBe(path);
+          expect(await page.text()).toBe(index);
+        }
+        const head = await request("/reports/1?filter=team", { method: "HEAD" });
+        expect(head.status).toBe(200);
+        expect(await head.text()).toBe("");
+        expect(await (await request("/app.js")).text()).toBe("void 0");
+        expect((await request("/missing.js")).status).toBe(404);
+        expect((await request("/api/v1/missing")).status).toBe(501);
+        expect((await request("/api/other")).status).toBe(404);
+        expect((await request("/reports/1", { method: "POST" })).status).toBe(404);
       },
     );
   },

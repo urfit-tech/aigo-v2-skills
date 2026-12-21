@@ -29,3 +29,28 @@ assert.deepEqual(await response.json(), {
   result: { count: 1, items: rows, requested_by: "tester" },
 });
 console.log("sync_report passed");
+
+const ASSETS = {
+  async fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/index.html") return Response.redirect("https://example.invalid/", 307);
+    if (pathname !== "/") return new Response(null, { status: 404 });
+    return new Response(request.method === "HEAD" ? null : "SPA index");
+  },
+};
+for (const method of ["GET", "HEAD"]) {
+  const page = new Request("https://example.invalid/reports/1?filter=team", { method });
+  const html = await worker.fetch(page, { ASSETS });
+  assert.equal(html.status, 200);
+  assert.equal(html.headers.get("location"), null);
+  assert.equal(await html.text(), method === "HEAD" ? "" : "SPA index");
+}
+for (const [path, status] of [
+  ["/api/v1/unknown", 501],
+  ["/api/unknown", 404],
+  ["/missing.js", 404],
+]) {
+  const result = await worker.fetch(new Request("https://example.invalid" + path), { ASSETS });
+  assert.equal(result.status, status);
+}
+console.log("SPA deep links passed");

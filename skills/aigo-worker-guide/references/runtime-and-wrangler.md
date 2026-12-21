@@ -14,7 +14,7 @@
 ### 正式部署 Secrets
 
 - 正式部署密鑰**嚴禁**寫在 `wrangler.toml` 的 `[vars]`。
-- 先在平台的目標 Project 建立 Secret，再於部署命令傳入鍵名：`aigo deploy --project <proj> --secret STRIPE_SECRET_KEY`。
+- 先在目標專案建立 Secret。部署時省略 `--secret` 會保留既有參照。若有指定，請逐一傳入要保留的完整清單。只有一個鍵時可用 `aigo deploy --project <proj> --secret STRIPE_SECRET_KEY`。只想解除全部參照時，核對影響後單用 `--clear-secret-refs`。
 - 在 Worker 內可從 `env.STRIPE_SECRET_KEY` 或 `process.env.STRIPE_SECRET_KEY` 讀取；一般打包模式下 `process.env.NODE_ENV` 在本機預設為 `"development"`、正式部署為 `"production"`。
 
 ---

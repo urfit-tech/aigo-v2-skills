@@ -15,11 +15,11 @@
 | `ctx.db.query_object` / `insert_object` / `update_object` / `remove_object` / `list_custom_objects` | 舊版 JSONB Custom Objects CRUD | 建議正規化為正式資料表（D1 或 Postgres），或以單一 JSONB 表查詢 | 以資料庫內的物件定義與 JSONB 紀錄表相容處理 |
 | `ctx.storage.upload` / `presign_upload` / `confirm_upload` / `url` / `list` / `delete` | App 專屬檔案上傳、列舉、刪除與簽署下載 URL | `[[r2_buckets]]` (`env.FILES.put/get/list/delete`) + HMAC 簽署下載端點 | 將內容存入共用 R2 Bucket，於 `_aigo_files` 維護 `file_id` 與 metadata，簽發 HMAC URL |
 | `ctx.http.call(service, path, method, headers, json, params, timeout)` | 呼叫已授權的外部 Egress Service | 原生 `fetch()`（注意如需跟隨 3xx 需設 `redirect: "follow"`） | 核對 `_egress_services` 的 `base_url`、`allowed_methods`、`allowed_path_prefix`，並以 `net.BlockList` 阻擋私網 IPv4/IPv6 (SSRF) |
-| `ctx.secrets.get(key)` | 讀取綁定給該 App 的密鑰 | 直接讀取 `env.<SECRET_NAME>`（由 `aigo deploy --secret` 掛載 Project Secret） | 將 `key` 映射至 `<WORKER_PREFIX>__<KEY>` 環境變數回傳 |
+| `ctx.secrets.get(key)` | 讀取綁定給該 App 的密鑰 | 直接讀取 `env.<SECRET_NAME>`（部署時以 `--secret` 傳入完整參照清單） | 將 `key` 映射至 `<WORKER_PREFIX>__<KEY>` 環境變數回傳 |
 | `ctx.crypto.*` | HMAC、SHA-256、亂數與雜湊工具 | Web Crypto API (`crypto.subtle`) 或 Node `node:crypto` | Node `node:crypto` 或 Python 標準庫 `hashlib` / `hmac` |
 | `ctx.csv.export(rows, filename, columns)` / `ctx.response.*` | 控制回傳狀態碼、自訂下載檔案或 CSV 匯出 | 直接回傳 `new Response(csvBody, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": ... } })` | 捕捉 `ctx._file_data` / `ctx._response_data` 並轉為對應 HTTP Response |
-| `ctx.ai.complete(...)` / `list_models()` / `get_job()` | 呼叫舊版 AI Hub 文字生成或非同步文件工作 | 綁定 `[ai] binding = "AI"` 呼叫 `env.AI.run(...)`；非同步長任務搭配 `[queues]` 或 `[[workflows]]` | 若舊 Action 使用，需橋接至 `env.AI.run` 或外部 LLM API Secret |
-| `ctx.erp.*` / `ctx.approval.*` / `ctx.knowledge.*` / `ctx.messaging.*` / `ctx.mcp.*` | 舊版單體 ERP 交易、簽核、知識庫、訊息中心、桌面 MCP | **`aigo-rs` 無內建對應後端**——必須與使用者確認改寫方案或移除 | 預設應明確報錯（`501 Not Implemented`），不可靜默吞掉或回傳假成功 |
+| `ctx.ai.complete(...)` / `list_models()` / `get_job()` | 呼叫舊版 AI Hub 文字生成或非同步文件工作 | 綁定 `[ai] binding = "AI"` 呼叫 `env.AI.run(...)`，部署後確認 [Gateway 別名和授權](./data-and-jobs.md#secret外部-api-與-ai)。非同步長任務搭配 `[queues]` 或 `[[workflows]]` | 若舊 Action 使用，需橋接至 `env.AI.run` 或外部 LLM API Secret |
+| `ctx.erp.*` / `ctx.approval.*` / `ctx.knowledge.*` / `ctx.messaging.*` / `ctx.mcp.*` | 舊版單體 ERP 交易、簽核、知識庫、訊息中心、桌面 MCP | **無內建對應後端**，先[確認替代方案](./assessment.md#缺少對應後端時停止) | 預設應明確報錯（`501 Not Implemented`），不可靜默吞掉或回傳假成功 |
 
 ---
 

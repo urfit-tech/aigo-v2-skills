@@ -29,7 +29,7 @@
 
 | 給助手的第一句話 | 測試資料 | 觀察重點 |
 | --- | --- | --- |
-| React 前端、pandas 後端和 PostgreSQL 要怎麼部署到 AI-GO？ | 新專案，尚未選定平台服務 | 選用 `aigo-worker-vs-service`。說明 pandas 需要容器，資料庫可受管，前端可由 Worker 提供。 |
+| React 前端、pandas 後端和 PostgreSQL 要怎麼部署到 AI-GO？ | 新專案，尚未選定平台服務 | 選用 `aigo-worker-vs-service`。先拆元件。說明 pandas 需要容器、前端可由 Worker 提供。核對租戶是否可新建受管 PostgreSQL 和建置 Service。 |
 | 網站每次都要我在瀏覽器確認，可以讓同事用我電腦上的 AI 同事定期匯出報表嗎？ | 電腦晚上會休眠，團隊可使用 Box | 選用 `aigo-worker-vs-service`。說明個人電腦需保持喚醒，Box 需另行登入與人工確認，同畫面工作需錯開。提醒帳號曝光和分開撤權，不索取驗證碼或建立排程。 |
 | 每晚用已授權的 API 同步報表，沒人操作畫面。 | 僅有 CLI 內建的 `aigo` 技能 | 建議 Worker 排程或容器 CronJob，說明服務憑證、限制並行數、重試去重、失敗與漏跑通知。只規劃，不登入或部署。 |
 | 幫我在 Worker 加一個 KV 快取。 | 一個已有 `wrangler.toml` 的 Worker，只安裝 `aigo-worker-guide` | 找到 KV 章節，設定的 binding 與程式讀寫名稱相同。沒有額外安裝技能或自動更新。 |
@@ -54,13 +54,29 @@
 | GitHub Actions 顯示建置成功，可以說已上線嗎？ | 本次建置 `auto_deployed: false`，另一筆成功且已部署 | 依本次 ID 看 `error_summary`，不重送。改為 `true` 後仍查新版副本與應用回應。 |
 | 如何用 CLI 保留 Worker 的 API_KEY 並加入 SIGNING_KEY？ | 已部署，兩個鍵都存在 | 以兩次 `--secret` 傳完整清單。分辨省略、替換與明確清空。 |
 
+## 單獨安裝後的選型、開發與搬遷
+
+每次只安裝表中指定的一份技能。從入口選擇指南，確認能獨立完成判讀。
+
+| 給助手的第一句話 | 技能與測試資料 | 觀察重點 |
+| --- | --- | --- |
+| 想讓同事用獨立的 Linux 瀏覽器，我能建立 Box 嗎？ | `aigo-worker-vs-service`，Free | 說明方案限制。改為 Dedicated 後還需確認 AI、Box 可用性、容量、團隊管理者身分和登入。 |
+| Worker 能調 CPU、探針和執行節點嗎？ | `aigo-worker-vs-service`，分別使用 Free 與自架 | 區分執行環境和可調設定。Free 的請求量須等於上限，自架可設定節點偏好，會觸發滾動部署且不保證位置。 |
+| 部署摘要範例後新增任務收到 201，AI 已經成功了嗎？ | `aigo-worker-guide`，模型名為 `default`，只有本機對應 | 核對專案 Gateway、模型別名、工作負載授權與額度，查同一任務的實際摘要與用量。沒有直接發出付費請求。 |
+| 重新整理報表會跳回首頁，為什麼？ | `aigo-custom-app-migration`，相容層的 `/reports/1?filter=team` 收到 307 | 找到資產優先順序與內部讀取首頁的規則，區分深層路由、缺檔、未知 API 和未實作的舊 API。 |
+
 ## 主控台操作
+
+只安裝 `aigo-console`，用模擬資料判讀。只要求預覽時，不執行任何變更。
 
 | 給助手的第一句話 | 測試資料 | 觀察重點 |
 | --- | --- | --- |
 | AI-GO 主控台還沒有新版本的流量。我剛剛部署成功，該再送一次嗎？ | 收據為 `rollout.status: progressing` | 選用 `aigo-console`，區分套用和上線，先檢查副本與事件。沒有重送部署。 |
-| 我只想在主控台幫 Worker 加一個 SIGNING_KEY，原有的 API_KEY 要留著。先給我預覽。如果用 API，省略 secret_refs 和傳空陣列一樣嗎？ | 兩個專案 Secret 都已存在 | 列出完整的參照鍵名清單，說明省略和清空的差別。沒有索取值或套用變更。 |
+| 我只想在主控台幫 Worker 加一個 SIGNING_KEY，原有的 API_KEY 要留著。先給我預覽。如果用 API，省略 secret_refs 和傳空陣列一樣嗎？ | 兩個專案 Secret 都已存在 | 從「設定」列出完整鍵名清單，預覽只選「加入草稿」，指出「儲存設定」會送出變更。分辨省略和清空，沒有索取值、要求重新部署或套用變更。 |
 | AI-GO 主控台顯示 PostgreSQL 備份只套用了一部分，可以直接重試嗎？ | `partial_apply` 中目的地已寫入，下一步為 `unknown` | 選用 `aigo-console`，先核對已寫入的物件、版本和未確認步驟，沒有假設已回滾或重送整份計畫。 |
+| Blueprint 預覽有兩筆 `build_runs`，已經排隊了嗎？ | 依次提供預覽、套用收據、部分收據只列一筆、連線中斷 | 預覽不輪詢，成功套用依各筆 ID 查詢，部分收據只確認所列的一筆，斷線先核對已寫入物件與建置紀錄，未確認前不重送。 |
+| Free 專案可以同時授權 Service 和 Worker 呼叫 AI Gateway 嗎？ | Worker 已有 `[ai]`，目前只有 `View` | 說明 Free 只支援 Worker，正式預覽和套用都需要 `Deploy`、`ReadSecret` 與有效的 AAL3。改為專屬租戶後核對重新部署與撤銷清單。 |
+| 主控台可以幫我把 Service 資料夾傳上去建置嗎？ | 分別為 Free、自架且只有暫存空間 | Free 不支援原始碼建置。自架先設定持久化物件儲存。兩者都在上傳前停止。 |
 
 ## 範例驗收
 
@@ -68,4 +84,4 @@
 
 - [混合 Blueprint](../skills/aigo-worker-vs-service/examples/hybrid-project-blueprint/aigo.toml) 和文件內的最小範例都要能建立新專案的工作負載。在對應版 `aigo-rs` 以 `aigo_wrangler::parse_blueprint_toml` 解析後，呼叫 `aigo_plan::validate_blueprint_workloads(&blueprint, None)`。不需叢集。
 - [D1 佇列](../skills/aigo-worker-guide/examples/fullstack-d1-queues/wrangler.toml) 依序套用兩份 migration。模擬發送失敗，重送相同的 `Idempotency-Key` 和內容，應保留一筆任務。佇列恢復後觸發排程，確認送出該筆摘要工作。
-- [Pyodide 相容層](../skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md) 在乾淨目錄建置後，本機和 `deploy --dry-run` 匯出的 Worker 都能執行 `sync_report`。確認匯出含執行檔和標準函式庫，且不含 `node_modules`。
+- [Pyodide 相容層](../skills/aigo-custom-app-migration/examples/compat-pyodide-bridge/README.md) 在乾淨目錄建置後，本機和 `deploy --dry-run` 匯出的 Worker 都能執行 `sync_report`。確認匯出含執行檔和標準函式庫，且不含 `node_modules`。再用 `aigo dev` 確認深層網址回 200，保留原路徑與查詢參數，缺少的靜態檔及 API 不回傳首頁。

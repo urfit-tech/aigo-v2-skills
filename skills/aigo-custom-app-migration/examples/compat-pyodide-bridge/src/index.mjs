@@ -93,17 +93,20 @@ export default {
       return Response.json({ result: outcome.envelope.result });
     }
 
-    if (url.pathname.startsWith("/api/v1/")) {
+    if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
       return Response.json(
         { detail: `Legacy route ${request.method} ${url.pathname} is not implemented` },
         { status: 501 },
       );
     }
 
-    const assetResponse = await env.ASSETS.fetch(request);
-    if (assetResponse.status === 404 && (request.method === "GET" || request.method === "HEAD")) {
-      return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return Response.json({ detail: "Unknown API route" }, { status: 404 });
     }
-    return assetResponse;
+
+    const asset = await env.ASSETS.fetch(request);
+    const pageRequest = request.method === "GET" || request.method === "HEAD";
+    if (asset.status !== 404 || !pageRequest || /\.[^/]+$/.test(url.pathname)) return asset;
+    return env.ASSETS.fetch(new Request(new URL("/", url), request));
   },
 };
