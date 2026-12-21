@@ -14,6 +14,7 @@
     database = "tenant-data"
     ```
     在 Worker 內以 `const rows = await env.DB.query("SELECT id, name FROM customers WHERE id = $1", [id]);` 查詢（回傳資料列陣列）。
+    受管 PostgreSQL 不限制結果總列數或總位元組數，Worker 仍須容納整個陣列。遷移含長文的資料表時，用實際每頁筆數驗證清單和詳情頁。清單只取顯示欄位，詳情頁再依主鍵讀取全文。若舊環境仍回報 `maximum row limit` 或 `maximum payload size`，請確認 Worker Host 版本或先分頁查詢。
   - **單一應用獨立資料**：無跨應用共用需求時，亦可改用 `[[d1_databases]]`（SQLite + S3 WAL）搭配 `aigo d1 migrations apply`。
 
 ## 設定與影響

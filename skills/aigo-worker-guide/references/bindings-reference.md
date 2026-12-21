@@ -71,7 +71,9 @@ const batchResults = await env.DB.batch([
 ]);
 ```
 
-- **上限**：單次 `execute`、`query` 或 `batch` 的完整 JSON RPC 請求上限 **128 MiB**。
+- 每次 `execute`、`query` 或 `batch` 的完整 JSON RPC 請求上限為 **128 MiB**。
+- CloudSaas 的單次查詢結果上限為 **24 MiB**，同一個 `batch()` 的所有陳述式共用這筆額度，超限回 HTTP 400。每個值計 8 bytes，另計文字與 BLOB 的原始位元組數，批次還會計入欄名。SelfHosted 和 ManagedDedicated 不設此結果上限。
+- 只需要一列時用 `first()` 或 `first(column)`。若要指定哪一列，請在 SQL 加上 `ORDER BY`。單一查詢取到第一列就停止讀取，若同一段 SQL 還有其他陳述式，主機仍會執行它們。
 - **跨副本注意**：轉送至租約持有者時若請求已送出但斷線，`aigo-worker-host` 回傳 HTTP `409`，呼叫端應先查詢確認寫入是否已成立。
 
 ---
@@ -94,6 +96,9 @@ const rows = await env.PG.query(
 ```
 
 - `env.PG.query(sql, params)` 以 `$1, $2...` 傳遞參數，直接回傳資料列陣列（`Array<Record<string, unknown>>`）。
+- 平台不對 SQL 和參數的 JSON 請求、結果總列數或總位元組數另設固定上限。主機會讀入完整請求，分批送出結果。Worker 收完才取得整個陣列。長文清單建議只查顯示欄位，大量匯出時依穩定且唯一的鍵分頁。
+- 每個 Worker Host 程序對同一專案的同一個受管 PostgreSQL 資料庫最多使用 20 條連線，其中每個 Worker 最多使用 5 條。等候名額與取得連線合計超過 2 秒會回 HTTP 503 `database connection unavailable`，此時尚未送出 SQL。
+- 查詢失敗時 `query()` 會拋錯，不會回傳部分結果。可從 `error.status` 和 `error.problem?.detail` 讀取主機回報的原因。若只收到連線中斷錯誤，重試寫入前先確認資料是否已更新。
 
 ---
 

@@ -35,8 +35,8 @@
 | Binding | `wrangler.toml` 區塊 | 能力重點與配額 |
 | --- | --- | --- |
 | **KV** | `[[kv_namespaces]]` | 支援 `get`（文字/JSON/ArrayBuffer/Stream 及批次陣列讀取）、`put`（`expiration` / `expirationTtl` / `metadata`）、`delete`、`list`（`prefix` / `limit` / `cursor`）。單筆 key + metadata + value 合計 **< 128 MiB**。 |
-| **D1 (SQLite)** | `[[d1_databases]]` | SQLite + S3 WAL；支援 `prepare().bind().first()/all()/raw()/run()`、`batch()`、`exec()`。單次 RPC JSON 請求 **≤ 128 MiB**；搭配 `aigo d1 execute` 與 `aigo d1 migrations list/apply`。 |
-| **Managed PostgreSQL** | `[[databases]]` | `aigo-rs` 原生擴充，直接綁定同專案的受管 PostgreSQL：`await env.DB.query("SELECT * FROM users WHERE id = $1", [id])`，回傳資料列物件陣列。 |
+| **D1 (SQLite)** | `[[d1_databases]]` | SQLite + S3 WAL，支援 `prepare().bind().first()/all()/raw()/run()`、`batch()`、`exec()`。單次 RPC JSON 請求 **≤ 128 MiB**。只有 CloudSaas 限制每次查詢或整批結果 **≤ 24 MiB**。搭配 `aigo d1 execute` 與 `aigo d1 migrations list/apply`。 |
+| **Managed PostgreSQL** | `[[databases]]` | `await env.DB.query("SELECT id, name FROM users WHERE id = $1", [id])` 查詢同專案的受管 PostgreSQL。平台不限制結果總列數或總位元組數，Worker 需容納完整陣列。詳見[連線與錯誤處理](./bindings-reference.md#3-managed-postgresql-databases)。 |
 | **R2 物件儲存** | `[[r2_buckets]]` | 支援 `get`、`head`、`put`、`delete`、`list`、`createMultipartUpload`、範圍讀取與 `onlyIf` 跨 runner 原子條件寫入。原生自動 8 MiB 分塊，單次上傳或單一分段上限 **5 GiB - 5 MiB**；亦可透過 `AIGO_R2_<BUCKET>_S3_*` 改接外部 S3。 |
 | **Durable Objects** | `[durable_objects]` + `[[migrations]]` | 繼承 `cloudflare:workers` 的 `DurableObject`。單一持有者 10 秒租約；提供按需分頁載入的 SQLite (`ctx.storage.sql`)、KV、transaction、`setAlarm()`/`alarm()`、RPC 方法、`ctx.facets` 子物件、`ctx.acceptWebSocket()` 跨副本休眠喚醒（單物件連線資料上限 512 KiB、單頁/快照 RPC 上限 2 MiB），以及 `env.NS.aigo.fork()` 整個物件複製。 |
 
