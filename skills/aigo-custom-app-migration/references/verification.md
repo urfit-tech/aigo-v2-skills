@@ -10,6 +10,7 @@
 | --- | --- |
 | A，TypeScript 原生重構 | [原生 Worker](../examples/native-spa-pg/src/index.ts)的資料表、角色、簽署下載、排程與 IAP。 |
 | B，Pyodide 相容層 | [執行緒橋接](../examples/compat-pyodide-bridge/src/engine.mjs)、[Python 載入](../examples/compat-pyodide-bridge/src/python-thread.mjs)、舊 API 和 SPA。必須實際執行 Action。 |
+| 外部會員登入（`external`） | 依[外部會員登入範例](../examples/external-app-auth/README.md)執行 `bun smoke.ts`。用測試會員核對舊密碼登入、換發、登出和停用，再比對新舊會員筆數。 |
 
 ## 設定與影響
 

@@ -1,0 +1,14 @@
+{
+  "name": "external-app-auth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "bun smoke.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}

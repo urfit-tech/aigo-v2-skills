@@ -1,0 +1,19 @@
+name = "member-portal"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# 舊 App 的 slug：前端呼叫 /api/v1/custom-app-auth/<slug>/... 時使用的那一段
+APP_SLUG = "member-portal"
+# 舊平台 custom_apps.id 與 tenants.id，沿用舊值讓匯入的會員與新註冊的會員同屬一個 App
+LEGACY_APP_ID = "00000000-0000-4000-8000-000000000001"
+LEGACY_TENANT_ID = "00000000-0000-4000-8000-000000000002"
+# 逗號分隔的完整 Origin（scheme://host[:port]）。留空表示不檢查
+ALLOWED_ORIGINS = ""
+
+[secrets]
+required = ["APP_AUTH_KEY"]
+
+[[databases]]
+binding = "DB"
+database = "tenant-data"
