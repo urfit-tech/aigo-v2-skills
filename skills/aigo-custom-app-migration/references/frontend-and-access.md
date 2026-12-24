@@ -2,7 +2,7 @@
 
 ## 適用條件
 
-確認[評估結果](./assessment.md)、原前端所用的全域變數、API 路徑與 `access_mode`。以下兩份範例的身分來源都假設是內部應用，外部使用者需另實作應用登入。
+確認[評估結果](./assessment.md)、原前端所用的全域變數、API 路徑與 `access_mode`。策略 A 與策略 B 兩份範例的身分來源都假設是內部應用。外部使用者改用[外部會員登入範例](../examples/external-app-auth/README.md)。
 
 ## 選擇前端路由
 
@@ -54,7 +54,7 @@ run_worker_first = true
    - **帳號 ID 對齊注意**：新平台 `x-aigo-user-id` 與舊資料庫內的 `user_id` / `permissions` 可能不同。若舊程式檢查細粒度 permission 字串（如 `sale.write`、`builder.access`），需在 Worker 設定中建立角色對權限映射或新舊使用者映射表。
 2. **`external`（外部客戶／終端使用者應用）**：
    - **切勿**開啟 `--access-gated`（平台 IAP 門禁僅供租戶內部帳號登入，會擋住外部終端用戶）。
-   - 在 Worker 內實作應用專屬帳號驗證（例如對應舊 `/api/v1/custom-app-auth/{slug}/{login,register,refresh,logout,me}`）：
+   - 在 Worker 內實作應用專屬帳號驗證（例如對應舊 `/api/v1/custom-app-auth/{slug}/{login,register,refresh,logout,me}`）。[外部會員登入範例](../examples/external-app-auth/src/index.ts)已實作以下前兩項，並附[建表語句](../examples/external-app-auth/migrations/0001_app_users.sql)與[會員匯入腳本](../examples/external-app-auth/scripts/import-users.mjs)：
      - 匯入舊 `custom_app_users` 的 `password_hash`（bcrypt 格式），在 Worker 內以純 JS `bcryptjs` 驗證，讓既有外部用戶免重設密碼無縫登入。
      - 簽發短期 HMAC/JWT Access Token 與 Refresh Token（使用 Project Secret 如 `APP_AUTH_KEY`）。
      - 若 `allow_anonymous_access = true`，未帶 Bearer Token 的請求僅開放 `is_public_readable` 資料表查詢與允許匿名的功能。

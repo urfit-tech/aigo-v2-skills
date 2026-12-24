@@ -34,3 +34,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           node smoke.mjs
+      - name: Run the external member sign-in example
+        if: runner.os == 'Linux'
+        working-directory: skills/aigo-custom-app-migration/examples/external-app-auth
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          bun smoke.ts
