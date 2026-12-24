@@ -108,7 +108,7 @@ Refresh Token 不搬。舊平台簽發的 Access Token 用的是舊平台的金�
 ## 尚未包含
 
 - **LINE 與其他第三方登入**。沒有密碼的會員（`password_hash` 為空）可以匯入，但登入不了，要另外實作 OAuth 與 `custom_app_user_identities` 的搬遷。
-- **管理端**。舊平台的 `/manage/{app_id}/users`（列出、停用、改 Email、重設密碼）沒有對應端點。
+- **管理端**。舊平台的 `/manage/{app_id}/users`（列出、停用、改 Email、重設密碼、刪除）沒有對應端點。
 - **登入次數限制**。上線前自行加上，或在平台路由設定限流。
 - **跨來源請求**。範例假設前端和 API 同一個網域，沒有回 CORS 標頭。`ALLOWED_ORIGINS` 只用來拒絕名單外的來源。
 - **匿名存取**。`allow_anonymous_access` 的 App 要自己決定哪些路由不呼叫 `requireAppUser()`。
